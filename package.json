@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "qa:e2e": "flutter build web --release && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
