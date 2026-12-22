@@ -1,28 +1,80 @@
 import 'package:latlong2/latlong.dart';
 
-/// 2.3 — Os 18 tipos de corrida suportados pelo Moveria
+/// Os 6 modos reais de corrida do Moveria, cada um com comportamento próprio.
 enum TipoCorrida {
-  leve('Corrida leve'),
-  regenerativa('Corrida regenerativa'),
   continua('Corrida contínua'),
-  longa('Corrida longa'),
-  recuperacao('Corrida de recuperação'),
-  intervalado('Treino intervalado'),
-  tiro('Treino de tiro'),
-  fartlek('Fartlek'),
-  tempoRun('Tempo run'),
-  progressivo('Treino progressivo'),
-  ritmo('Treino de ritmo'),
-  subida('Treino em subida'),
-  trilha('Corrida em trilha'),
-  esteira('Corrida na esteira'),
-  velocidade('Corrida de velocidade'),
-  simulado('Simulado de competição'),
-  preparacao('Corrida de preparação'),
-  competitiva('Corrida competitiva');
+  intervalado('Intervalado / Tiros'),
+  ritmoAlvo('Ritmo alvo (Pace)'),
+  subida('Subida / Trilha'),
+  esteira('Esteira (Indoor)'),
+  competitiva('Prova / Simulado');
 
   const TipoCorrida(this.rotulo);
   final String rotulo;
+}
+
+extension TipoCorridaExt on TipoCorrida {
+  bool get usaGps => this != TipoCorrida.esteira;
+
+  bool get pausaAutomaticaPadrao =>
+      this == TipoCorrida.continua || this == TipoCorrida.subida;
+
+  bool get usaElevacao => this == TipoCorrida.subida;
+
+  bool get usaRepeticoes => this == TipoCorrida.intervalado;
+
+  bool get usaRitmoAlvo =>
+      this == TipoCorrida.ritmoAlvo || this == TipoCorrida.competitiva;
+
+  double get fatorCalorias {
+    switch (this) {
+      case TipoCorrida.subida:
+        return 75.0;
+      case TipoCorrida.intervalado:
+        return 72.0;
+      case TipoCorrida.competitiva:
+        return 70.0;
+      case TipoCorrida.ritmoAlvo:
+        return 68.0;
+      case TipoCorrida.esteira:
+        return 62.0;
+      case TipoCorrida.continua:
+        return 65.0;
+    }
+  }
+
+  String get rotuloVolta {
+    switch (this) {
+      case TipoCorrida.intervalado:
+        return 'Marcar tiro';
+      case TipoCorrida.subida:
+        return 'Marcar subida';
+      case TipoCorrida.esteira:
+        return 'Adicionar 1 km';
+      case TipoCorrida.competitiva:
+        return 'Marcar split';
+      case TipoCorrida.continua:
+      case TipoCorrida.ritmoAlvo:
+        return 'Marcar volta';
+    }
+  }
+
+  String get orientacao {
+    switch (this) {
+      case TipoCorrida.continua:
+        return 'Alerta automático de hidratação a cada 25 min e pausa automática ativada.';
+      case TipoCorrida.intervalado:
+        return 'Cronômetro regressivo FORTE ↔ RECUPERAÇÃO com troca automática de bloco.';
+      case TipoCorrida.ritmoAlvo:
+        return 'Comparativo em tempo real contra o seu pace alvo configurado.';
+      case TipoCorrida.subida:
+        return 'Mede inclinação atual (%), ganho (+), perda (-) e altitude.';
+      case TipoCorrida.esteira:
+        return 'GPS desligado. Ajuste a velocidade (km/h) para somar a distância sozinho.';
+      case TipoCorrida.competitiva:
+        return 'Coelho virtual (Ghost Pacer) mostrando vantagem/atraso e projeção final.';
+    }
+  }
 }
 
 enum TipoPontoMapa {
@@ -70,7 +122,7 @@ class PontoInteresse {
 class ParcialCorrida {
   const ParcialCorrida({
     required this.indice,
-    required this.unidade, // 'km', 'mi' ou 'volta'
+    required this.unidade, // 'km', 'mi', 'volta', 'tiro' ou 'rec'
     required this.tempoParcial,
     required this.tempoTotal,
     required this.distanciaKm,

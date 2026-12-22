@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:moveria/widget/moveria_logo.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '/widget/moveria_logo.dart';
 
 class MoveriaSplashScreen extends StatefulWidget {
   const MoveriaSplashScreen({super.key, required this.proximaTela});
@@ -42,7 +43,7 @@ class _MoveriaSplashScreenState extends State<MoveriaSplashScreen>
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (_, __, ___) => widget.proximaTela,
+            pageBuilder: (_, _, _) => widget.proximaTela,
             transitionsBuilder: (_, animation, __, child) {
               return FadeTransition(opacity: animation, child: child);
             },

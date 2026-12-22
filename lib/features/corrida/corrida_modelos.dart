@@ -212,7 +212,8 @@ class ResumoDashboardCorrida {
       proximoRecordeAlvo: 'Registre sua primeira corrida',
       alertas: [],
       sugestaoRecuperacao: 'Sem alertas no momento.',
-      resumoSemanaTexto: 'Inicie sua primeira corrida para começar a acompanhar seus dados reais.',
+      resumoSemanaTexto:
+          'Inicie sua primeira corrida para começar a acompanhar seus dados reais.',
     );
   }
 }

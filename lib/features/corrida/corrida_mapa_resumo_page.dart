@@ -9,7 +9,6 @@ import 'package:moveria/widget/moveria_logo.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../widget/moveria_logo.dart';
 import 'corrida_registro_modelos.dart';
 import 'moveria_mapa_config.dart';
 
@@ -74,7 +73,12 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
           '${s.distanciaTotalKm.toStringAsFixed(2)} km · '
           'Ritmo médio ${_formatarRitmo(s.ritmoMedioSegPorKm)}';
 
-      await Share.shareXFiles([XFile(arquivo.path)], text: texto);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(arquivo.path)],
+          text: 'Minha corrida no Moveria!',
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
