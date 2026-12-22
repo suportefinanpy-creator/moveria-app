@@ -1,11 +1,11 @@
 ﻿import 'package:material_ui/material_ui.dart';
 import 'recuperacao_modelos.dart';
 
-const Color _moveriaFundo = Color(0xFF0E1117);
-const Color _moveriaCard = Color(0xFF161B22);
-const Color _moveriaBorda = Color(0xFF2A313C);
-const Color _moveriaTextoSuave = Color(0xFF9AA4B2);
-const Color _moveriaLima = Color(0xFFB4F000);
+const Color _moveriaFundo = Color(0xFF0B1016);
+const Color _moveriaCard = Color(0xFF151C25);
+const Color _moveriaBorda = Color(0xFF293440);
+const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
+const Color _moveriaLima = Color(0xFFC5E878);
 
 Future<RegistroBemEstar?> abrirCheckInBemEstar(BuildContext context) {
   return showModalBottomSheet<RegistroBemEstar>(

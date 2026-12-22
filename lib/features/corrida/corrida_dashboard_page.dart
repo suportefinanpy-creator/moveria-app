@@ -7,10 +7,10 @@ import 'corrida_modelos.dart';
 import 'corrida_registro_modelos.dart';
 import 'execucao_corrida_page.dart';
 
-const Color _corCard = Color(0xFF161B22);
-const Color _corBorda = Color(0xFF2A313C);
-const Color _corTextoSuave = Color(0xFF9AA4B2);
-const Color _corLima = Color(0xFFB4F000);
+const Color _corCard = Color(0xFF151C25);
+const Color _corBorda = Color(0xFF293440);
+const Color _corTextoSuave = Color(0xFFA5B0BC);
+const Color _corLima = Color(0xFFC5E878);
 
 enum _FiltroGrafico { volume, desempenho, comparativos, distribuicao }
 
@@ -332,7 +332,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
               label: const Text('Iniciar'),
               style: FilledButton.styleFrom(
                 backgroundColor: _corLima,
-                foregroundColor: const Color(0xFF0E1117),
+                foregroundColor: const Color(0xFF0B1016),
                 textStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
@@ -344,7 +344,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1C2318),
+            color: const Color(0xFF19221D),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _corLima.withValues(alpha: 0.35)),
           ),
@@ -424,7 +424,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                   );
                 },
                 leading: const CircleAvatar(
-                  backgroundColor: Color(0xFF1C2318),
+                  backgroundColor: Color(0xFF19221D),
                   child: Icon(Icons.map_rounded, color: _corLima, size: 20),
                 ),
                 title: Text(
@@ -689,7 +689,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
       labelStyle: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
-        color: ativo ? const Color(0xFF0E1117) : Colors.white,
+        color: ativo ? const Color(0xFF0B1016) : Colors.white,
       ),
     );
   }

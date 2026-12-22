@@ -71,7 +71,7 @@ class _MoveriaMapaViewState extends State<MoveriaMapaView> {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF0E1117), width: 3),
+              border: Border.all(color: const Color(0xFF0B1016), width: 3),
             ),
           ),
         ),
@@ -87,7 +87,7 @@ class _MoveriaMapaViewState extends State<MoveriaMapaView> {
           height: 24,
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFB4F000).withValues(alpha: 0.25),
+              color: const Color(0xFFC5E878).withValues(alpha: 0.25),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -95,9 +95,9 @@ class _MoveriaMapaViewState extends State<MoveriaMapaView> {
               width: 12,
               height: 12,
               decoration: BoxDecoration(
-                color: const Color(0xFFB4F000),
+                color: const Color(0xFFC5E878),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF0E1117), width: 2),
+                border: Border.all(color: const Color(0xFF0B1016), width: 2),
               ),
             ),
           ),
@@ -112,9 +112,9 @@ class _MoveriaMapaViewState extends State<MoveriaMapaView> {
           height: 20,
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFB4F000),
+              color: const Color(0xFFC5E878),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF0E1117), width: 3),
+              border: Border.all(color: const Color(0xFF0B1016), width: 3),
             ),
           ),
         ),
@@ -145,7 +145,7 @@ class _MoveriaMapaViewState extends State<MoveriaMapaView> {
                   Polyline(
                     points: widget.pontosRota,
                     strokeWidth: 4.5,
-                    color: const Color(0xFFB4F000),
+                    color: const Color(0xFFC5E878),
                   ),
                 ],
               ),

@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-const Color _corFundo = Color(0xFF0E1117);
-const Color _corCard = Color(0xFF161B22);
-const Color _corBorda = Color(0xFF2A313C);
-const Color _corTextoSuave = Color(0xFF9AA4B2);
-const Color _corLima = Color(0xFFB4F000);
+const Color _corFundo = Color(0xFF0B1016);
+const Color _corCard = Color(0xFF151C25);
+const Color _corBorda = Color(0xFF293440);
+const Color _corTextoSuave = Color(0xFFA5B0BC);
+const Color _corLima = Color(0xFFC5E878);
 
 enum _CategoriaCalc { basicas, provas, fisiologia }
 

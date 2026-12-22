@@ -1,4 +1,4 @@
-package com.example.moveria
+package com.br.moveria.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

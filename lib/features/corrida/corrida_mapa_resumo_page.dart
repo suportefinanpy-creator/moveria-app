@@ -12,11 +12,11 @@ import 'package:share_plus/share_plus.dart';
 import 'corrida_registro_modelos.dart';
 import 'moveria_mapa_config.dart';
 
-const Color _moveriaFundo = Color(0xFF0E1117);
-const Color _moveriaCard = Color(0xFF161B22);
-const Color _moveriaBorda = Color(0xFF2A313C);
-const Color _moveriaTextoSuave = Color(0xFF9AA4B2);
-const Color _moveriaLima = Color(0xFFB4F000);
+const Color _moveriaFundo = Color(0xFF0B1016);
+const Color _moveriaCard = Color(0xFF151C25);
+const Color _moveriaBorda = Color(0xFF293440);
+const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
+const Color _moveriaLima = Color(0xFFC5E878);
 
 class CorridaMapaResumoPage extends StatefulWidget {
   const CorridaMapaResumoPage({super.key, required this.sessao});

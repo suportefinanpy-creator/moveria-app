@@ -7,11 +7,11 @@ import 'ficha_treino_modelos.dart';
 import 'montar_treino_page.dart';
 import 'treinos_modelos.dart';
 
-const Color _moveriaCard = Color(0xFF161B22);
-const Color _moveriaCardDestaque = Color(0xFF1C2318);
-const Color _moveriaBorda = Color(0xFF2A313C);
-const Color _moveriaTextoSuave = Color(0xFF9AA4B2);
-const Color _moveriaLima = Color(0xFFB4F000);
+const Color _moveriaCard = Color(0xFF151C25);
+const Color _moveriaCardDestaque = Color(0xFF19221D);
+const Color _moveriaBorda = Color(0xFF293440);
+const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
+const Color _moveriaLima = Color(0xFFC5E878);
 
 enum _TipoDestaque { emAndamento, agendado, ultimo }
 
@@ -500,7 +500,7 @@ class _TreinosPageState extends State<TreinosPage> {
                 },
                 style: FilledButton.styleFrom(
                   backgroundColor: _moveriaLima,
-                  foregroundColor: const Color(0xFF0E1117),
+                  foregroundColor: const Color(0xFF0B1016),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   textStyle: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -690,7 +690,7 @@ class _TreinosPageState extends State<TreinosPage> {
                 label: const Text('Iniciar treino'),
                 style: FilledButton.styleFrom(
                   backgroundColor: _moveriaLima,
-                  foregroundColor: const Color(0xFF0E1117),
+                  foregroundColor: const Color(0xFF0B1016),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   textStyle: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -1313,7 +1313,7 @@ class _CardEquilibrioMuscular extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF0E1117),
+                color: const Color(0xFF0B1016),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: _moveriaBorda),
               ),
@@ -1625,7 +1625,7 @@ class _CalendarioSemanal extends StatelessWidget {
                         : Icons.remove_rounded,
                     size: 16,
                     color: i < diasAtivos.length && diasAtivos[i]
-                        ? const Color(0xFF0E1117)
+                        ? const Color(0xFF0B1016)
                         : _moveriaTextoSuave,
                   ),
                 ),

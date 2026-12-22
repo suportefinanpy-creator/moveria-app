@@ -2,10 +2,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'painel_modelos.dart';
 
-const Color _bgSheet = Color(0xFF161B22);
+const Color _bgSheet = Color(0xFF151C25);
 const Color _bgBarraFundo = Color(0xFF212834);
-const Color _bordaSheet = Color(0xFF2A313C);
-const Color _textoSuave = Color(0xFF9AA4B2);
+const Color _bordaSheet = Color(0xFF293440);
+const Color _textoSuave = Color(0xFFA5B0BC);
 
 Future<void> mostrarDetalheIndicador(
   BuildContext context, {
@@ -141,7 +141,7 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
               height: 180,
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0E1117),
+                color: const Color(0xFF0B1016),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _bordaSheet),
               ),
@@ -255,7 +255,7 @@ class _MiniResumo extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF0E1117),
+          color: const Color(0xFF0B1016),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _bordaSheet),
         ),

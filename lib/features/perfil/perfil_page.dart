@@ -10,10 +10,10 @@ class PerfilPage extends StatefulWidget {
 }
 
 class _PerfilPageState extends State<PerfilPage> {
-  static const _lime = Color(0xFFB4F000);
-  static const _card = Color(0xFF161B22);
-  static const _border = Color(0xFF2A313C);
-  static const _muted = Color(0xFF9AA4B2);
+  static const _lime = Color(0xFFC5E878);
+  static const _card = Color(0xFF151C25);
+  static const _border = Color(0xFF293440);
+  static const _muted = Color(0xFFA5B0BC);
 
   final _nome = TextEditingController();
   final _peso = TextEditingController();
@@ -96,7 +96,7 @@ class _PerfilPageState extends State<PerfilPage> {
     labelText: label,
     suffixText: sufixo,
     filled: true,
-    fillColor: const Color(0xFF0E1117),
+    fillColor: const Color(0xFF0B1016),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: _border),

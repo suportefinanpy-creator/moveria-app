@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/moveria_store.dart';
 import '../corrida/corrida_registro_modelos.dart';
@@ -7,12 +7,11 @@ import '../treinos/treinos_modelos.dart';
 import 'painel_detalhe_sheet.dart';
 import 'painel_modelos.dart';
 
-const Color _corFundo = Color(0xFF0E1117);
-const Color _corCard = Color(0xFF161B22);
-const Color _corCardDestaque = Color(0xFF1C2318);
-const Color _corBorda = Color(0xFF2A313C);
-const Color _corTextoSuave = Color(0xFF9AA4B2);
-const Color _corLima = Color(0xFFB4F000);
+const Color _corFundo = Color(0xFF0B1016);
+const Color _corCard = Color(0xFF151C25);
+const Color _corBorda = Color(0xFF293440);
+const Color _corTextoSuave = Color(0xFFA5B0BC);
+const Color _corLima = Color(0xFFC5E878);
 
 enum _PeriodoPainel {
   seteDias('7D', 7),
@@ -77,8 +76,11 @@ class _PainelPageState extends State<PainelPage> {
     final dias = _periodo.dias;
     if (dias == null) return null;
     final agora = DateTime.now();
-    return DateTime(agora.year, agora.month, agora.day)
-        .subtract(Duration(days: dias - 1));
+    return DateTime(
+      agora.year,
+      agora.month,
+      agora.day,
+    ).subtract(Duration(days: dias - 1));
   }
 
   List<SessaoCorrida> get _corridasFiltradas {
@@ -102,10 +104,14 @@ class _PainelPageState extends State<PainelPage> {
   int _calcularSequenciaDias() {
     final diasAtivos = <String>{};
     for (final c in _corridas) {
-      diasAtivos.add('${c.dataHora.year}-${c.dataHora.month}-${c.dataHora.day}');
+      diasAtivos.add(
+        '${c.dataHora.year}-${c.dataHora.month}-${c.dataHora.day}',
+      );
     }
     for (final t in _treinos) {
-      diasAtivos.add('${t.dataHora.year}-${t.dataHora.month}-${t.dataHora.day}');
+      diasAtivos.add(
+        '${t.dataHora.year}-${t.dataHora.month}-${t.dataHora.day}',
+      );
     }
     if (diasAtivos.isEmpty) return 0;
 
@@ -127,8 +133,11 @@ class _PainelPageState extends State<PainelPage> {
 
   Set<int> _diasAtivosUltimaSemana() {
     final agora = DateTime.now();
-    final inicioSemana = DateTime(agora.year, agora.month, agora.day)
-        .subtract(Duration(days: agora.weekday - 1));
+    final inicioSemana = DateTime(
+      agora.year,
+      agora.month,
+      agora.day,
+    ).subtract(Duration(days: agora.weekday - 1));
     final dias = <int>{};
 
     for (final c in _corridas) {
@@ -251,15 +260,17 @@ class _PainelPageState extends State<PainelPage> {
 
     final km = corridas.fold<double>(0, (s, c) => s + c.distanciaTotalKm);
     final calorias = corridas.fold<int>(0, (s, c) => s + c.caloriasEstimadas);
-    final minutosCorrida =
-        corridas.fold<int>(0, (s, c) => s + c.tempoTotal.inMinutes);
-    final minutosTreino =
-        treinos.fold<int>(0, (s, t) => s + t.duracaoMinutos);
+    final minutosCorrida = corridas.fold<int>(
+      0,
+      (s, c) => s + c.tempoTotal.inMinutes,
+    );
+    final minutosTreino = treinos.fold<int>(0, (s, t) => s + t.duracaoMinutos);
     final minutosTotal = minutosCorrida + minutosTreino;
     final volumeKg = treinos.fold<double>(0, (s, t) => s + t.volumeKg);
     final totalSessoes = corridas.length + treinos.length;
-    final tempoMedio =
-        totalSessoes > 0 ? (minutosTotal / totalSessoes).round() : 0;
+    final tempoMedio = totalSessoes > 0
+        ? (minutosTotal / totalSessoes).round()
+        : 0;
 
     final streak = _calcularSequenciaDias();
     final diasSemanaAtivos = _diasAtivosUltimaSemana();
@@ -274,7 +285,7 @@ class _PainelPageState extends State<PainelPage> {
         backgroundColor: _corCard,
         onRefresh: _carregar,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           children: [
             // Cabeçalho
             Row(
@@ -287,15 +298,15 @@ class _PainelPageState extends State<PainelPage> {
                       Text(
                         'Painel Moveria',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 28,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
-                          letterSpacing: -0.5,
+                          letterSpacing: -0.9,
                         ),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Visão geral da sua performance',
+                        'Seu movimento, em perspectiva.',
                         style: TextStyle(fontSize: 13, color: _corTextoSuave),
                       ),
                     ],
@@ -385,11 +396,15 @@ class _PainelPageState extends State<PainelPage> {
             else ...[
               // Hero Card de Resumo
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: _corCardDestaque,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _corLima.withValues(alpha: 0.35)),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF1B2A27), Color(0xFF151C25)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: _corLima.withValues(alpha: 0.24)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +494,15 @@ class _PainelPageState extends State<PainelPage> {
                       children: [
                         for (var i = 1; i <= 7; i++)
                           _BolhaDiaSemana(
-                            letra: const ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'][i - 1],
+                            letra: const [
+                              'S',
+                              'T',
+                              'Q',
+                              'Q',
+                              'S',
+                              'S',
+                              'D',
+                            ][i - 1],
                             ativo: diasSemanaAtivos.contains(i),
                           ),
                       ],

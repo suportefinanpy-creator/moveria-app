@@ -61,7 +61,7 @@ class BotaoEstiloMapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF161B22).withValues(alpha: 0.92),
+      color: const Color(0xFF151C25).withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(12),
       elevation: 4,
       child: InkWell(
@@ -72,7 +72,7 @@ class BotaoEstiloMapa extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFFB4F000).withValues(alpha: 0.35),
+              color: const Color(0xFFC5E878).withValues(alpha: 0.35),
             ),
           ),
           child: Row(
@@ -80,7 +80,7 @@ class BotaoEstiloMapa extends StatelessWidget {
             children: [
               Icon(
                 estiloAtual.icone,
-                color: const Color(0xFFB4F000),
+                color: const Color(0xFFC5E878),
                 size: 16,
               ),
               const SizedBox(width: 6),

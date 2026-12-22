@@ -76,7 +76,7 @@ class MoveriaLogo extends StatelessWidget {
               width: 5,
               height: 5,
               decoration: const BoxDecoration(
-                color: Color(0xFFB4F000),
+                color: Color(0xFFC5E878),
                 shape: BoxShape.circle,
               ),
             ),

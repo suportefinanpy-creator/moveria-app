@@ -63,7 +63,7 @@ class _MoveriaSplashScreenState extends State<MoveriaSplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0E1117),
+      backgroundColor: const Color(0xFF0B1016),
       body: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
@@ -79,7 +79,7 @@ class _MoveriaSplashScreenState extends State<MoveriaSplashScreen>
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Color(0xFFB4F000),
+                    color: Color(0xFFC5E878),
                   ),
                 ),
               ],

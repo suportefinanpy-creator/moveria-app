@@ -9,11 +9,11 @@ import '../../data/moveria_store.dart';
 import 'corrida_registro_modelos.dart';
 import 'health_sync_service.dart';
 
-const Color _corFundo = Color(0xFF0E1117);
-const Color _corCard = Color(0xFF161B22);
-const Color _corBorda = Color(0xFF2A313C);
-const Color _corTextoSuave = Color(0xFF9AA4B2);
-const Color _corLima = Color(0xFFB4F000);
+const Color _corFundo = Color(0xFF0B1016);
+const Color _corCard = Color(0xFF151C25);
+const Color _corBorda = Color(0xFF293440);
+const Color _corTextoSuave = Color(0xFFA5B0BC);
+const Color _corLima = Color(0xFFC5E878);
 
 class PlataformaIntegracao {
   PlataformaIntegracao({
@@ -489,7 +489,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF1C2318),
+                color: const Color(0xFF19221D),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _corLima.withValues(alpha: 0.4)),
               ),

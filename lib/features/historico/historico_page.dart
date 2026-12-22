@@ -47,11 +47,11 @@ class HistoricoPage extends StatefulWidget {
 }
 
 class _HistoricoPageState extends State<HistoricoPage> {
-  static const _corFundo = Color(0xFF0E1117);
-  static const _corCard = Color(0xFF161B22);
-  static const _corBorda = Color(0xFF2A313C);
-  static const _corTextoSuave = Color(0xFF9AA4B2);
-  static const _corLima = Color(0xFFB4F000);
+  static const _corFundo = Color(0xFF0B1016);
+  static const _corCard = Color(0xFF151C25);
+  static const _corBorda = Color(0xFF293440);
+  static const _corTextoSuave = Color(0xFFA5B0BC);
+  static const _corLima = Color(0xFFC5E878);
 
   String _filtro = 'Todos';
 
@@ -450,7 +450,7 @@ class _MiniMetrica extends StatelessWidget {
           style: const TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF9AA4B2),
+            color: Color(0xFFA5B0BC),
           ),
         ),
         const SizedBox(height: 4),

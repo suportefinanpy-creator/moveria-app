@@ -33,20 +33,111 @@ class MoveriaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const scheme = ColorScheme.dark(
+      primary: Color(0xFFC5E878),
+      onPrimary: Color(0xFF17200D),
+      secondary: Color(0xFF8BD5C2),
+      onSecondary: Color(0xFF10231E),
+      surface: Color(0xFF151C25),
+      onSurface: Color(0xFFF2F5F7),
+      error: Color(0xFFFF8A80),
+      outline: Color(0xFF34404D),
+    );
+    const lightScheme = ColorScheme.light(
+      primary: Color(0xFF4B6517),
+      onPrimary: Colors.white,
+      secondary: Color(0xFF286558),
+      onSecondary: Colors.white,
+      surface: Color(0xFFF6F8F3),
+      onSurface: Color(0xFF182019),
+      error: Color(0xFFBA1A1A),
+      outline: Color(0xFF74796D),
+    );
     return MaterialApp(
       title: 'Moveria',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFFB4F000),
+        colorScheme: lightScheme,
         brightness: Brightness.light,
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFFB4F000),
+        colorScheme: scheme,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0E1117),
+        scaffoldBackgroundColor: const Color(0xFF0B1016),
+        canvasColor: const Color(0xFF0B1016),
+        dividerColor: const Color(0xFF293440),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0B1016),
+          foregroundColor: Color(0xFFF2F5F7),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF151C25),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFF293440)),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF151C25),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFF34404D)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFF34404D)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFC5E878), width: 1.5),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            side: const BorderSide(color: Color(0xFF34404D)),
+          ),
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: const Color(0xFF19232B),
+          selectedColor: const Color(0xFF26351E),
+          secondarySelectedColor: const Color(0xFF26351E),
+          side: const BorderSide(color: Color(0xFF34404D)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          labelStyle: const TextStyle(
+            color: Color(0xFFF2F5F7),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       home: const MoveriaShell(),
     );
@@ -80,10 +171,10 @@ class _MoveriaShellState extends State<MoveriaShell> {
   int _abaAtual = 0;
   bool _corridaExpandido = true;
 
-  static const _corLima = Color(0xFFB4F000);
-  static const _corSuperficie = Color(0xFF161B22);
-  static const _corBorda = Color(0xFF2A313C);
-  static const _corTextoSuave = Color(0xFF9AA4B2);
+  static const _corLima = Color(0xFFC5E878);
+  static const _corSuperficie = Color(0xFF101720);
+  static const _corBorda = Color(0xFF293440);
+  static const _corTextoSuave = Color(0xFFA5B0BC);
 
   static const List<Widget> _paginas = [
     PainelPage(), // 0
@@ -102,19 +193,19 @@ class _MoveriaShellState extends State<MoveriaShell> {
   ];
 
   static const List<String> _titulosPaginas = [
-    'Painel', // 0
-    'Treinos', // 1
-    'Recuperação', // 2
-    'Corrida · Dashboard', // 3
-    'Corrida · Calculadoras', // 4
-    'Corrida · Recordes', // 5
-    'Corrida · Metas', // 6
-    'Corrida · Integrações', // 7
-    'Corrida · Configurações', // 8
-    'Corrida · Segurança', // 9
-    'Histórico', // 10
-    'Sobre', // 11
-    'Perfil', // 12
+    'Painel',
+    'Treinos',
+    'Recupera\u00e7\u00e3o',
+    'Corrida \u00b7 Vis\u00e3o geral',
+    'Corrida \u00b7 Calculadoras',
+    'Corrida \u00b7 Recordes',
+    'Corrida \u00b7 Metas',
+    'Corrida \u00b7 Integra\u00e7\u00f5es',
+    'Corrida \u00b7 Configura\u00e7\u00f5es',
+    'Corrida \u00b7 Seguran\u00e7a',
+    'Hist\u00f3rico',
+    'Sobre',
+    'Perfil',
   ];
 
   static const List<_ItemMenu> _itensMenu = [
@@ -342,43 +433,71 @@ class _MoveriaShellState extends State<MoveriaShell> {
 
   Widget _construirConteudoMenu({required bool ehDrawer}) {
     return Container(
-      width: 248,
-      color: _corSuperficie,
+      width: 276,
+      decoration: const BoxDecoration(
+        color: _corSuperficie,
+        border: Border(right: BorderSide(color: _corBorda)),
+      ),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(11),
                     decoration: BoxDecoration(
                       color: _corLima.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: const Icon(
                       Icons.bolt_rounded,
                       color: _corLima,
-                      size: 22,
+                      size: 25,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    'MOVERIA',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                      color: Colors.white,
-                    ),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'MOVERIA',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.4,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'MOVIMENTO COM PROPÓSITO',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                          color: _corTextoSuave,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: _corBorda),
-            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 12, 8),
+              child: Text(
+                'SEU ESPAÇO',
+                style: TextStyle(
+                  color: _corTextoSuave.withValues(alpha: 0.8),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -405,7 +524,7 @@ class _MoveriaShellState extends State<MoveriaShell> {
 
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: const Color(0xFF0E1117),
+            backgroundColor: const Color(0xFF0B1016),
             title: Text(
               ehTelaGrande ? _titulosPaginas[_abaAtual] : 'Moveria',
               style: const TextStyle(fontWeight: FontWeight.w800),

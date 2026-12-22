@@ -3,11 +3,11 @@
 import 'ficha_treino_modelos.dart';
 import 'treinos_modelos.dart';
 
-const Color _bgSheet = Color(0xFF161B22);
-const Color _bgInterno = Color(0xFF0E1117);
-const Color _borda = Color(0xFF2A313C);
-const Color _textoSuave = Color(0xFF9AA4B2);
-const Color _lima = Color(0xFFB4F000);
+const Color _bgSheet = Color(0xFF151C25);
+const Color _bgInterno = Color(0xFF0B1016);
+const Color _borda = Color(0xFF293440);
+const Color _textoSuave = Color(0xFFA5B0BC);
+const Color _lima = Color(0xFFC5E878);
 
 Future<void> mostrarDetalheTreino(
   BuildContext context, {
