@@ -1,6 +1,10 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -15,11 +19,11 @@ import 'corrida_mapa_resumo_page.dart';
 import 'corrida_registro_modelos.dart';
 import 'moveria_mapa_config.dart';
 
-const Color _moveriaFundo = Color(0xFF0B1016);
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaFundo = Color(0xFF0C1219);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 class ExecucaoCorridaPage extends StatefulWidget {
   const ExecucaoCorridaPage({
@@ -143,7 +147,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
   Future<void> _revalidarGpsAoRetomar() async {
     try {
       final precisa =
-          await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.precise;
+          await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.precise;
       if (!mounted) return;
       setState(() {
         _precisaoLocalizacaoReduzida = !precisa;
@@ -198,14 +203,12 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         // 3) CONTÍNUA: alerta de hidratação a cada 25 minutos
         if (_tipoSelecionado == TipoCorrida.continua) {
           final minAtual = _stopwatch.elapsed.inMinutes;
-          if (minAtual >= 25 &&
-              minAtual >= _ultimoAlertaHidratacaoMin + 25) {
+          if (minAtual >= 25 && minAtual >= _ultimoAlertaHidratacaoMin + 25) {
             _ultimoAlertaHidratacaoMin = minAtual;
             HapticFeedback.mediumImpact();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$minAtual min de corrida — hora de se hidratar!'),
-              ),
+            showFToast(
+              context: context,
+              title: Text('$minAtual min de corrida — hora de se hidratar!'),
             );
           }
         }
@@ -300,141 +303,141 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
 
     final LocationSettings configuracoes =
         defaultTargetPlatform == TargetPlatform.android
-            ? AndroidSettings(
-                accuracy: precisao,
-                distanceFilter: filtroDistancia,
-                intervalDuration: intervalo,
-                foregroundNotificationConfig:
-                    const ForegroundNotificationConfig(
-                  notificationTitle: 'Moveria — Corrida em andamento',
-                  notificationText: 'Rastreando sua rota e ritmo por GPS.',
-                  notificationChannelName: 'Corrida em andamento',
-                  enableWakeLock: true,
-                  setOngoing: true,
-                ),
-              )
-            : LocationSettings(
-                accuracy: precisao,
-                distanceFilter: filtroDistancia,
-              );
+        ? AndroidSettings(
+            accuracy: precisao,
+            distanceFilter: filtroDistancia,
+            intervalDuration: intervalo,
+            foregroundNotificationConfig: const ForegroundNotificationConfig(
+              notificationTitle: 'Moveria — Corrida em andamento',
+              notificationText: 'Rastreando sua rota e ritmo por GPS.',
+              notificationChannelName: 'Corrida em andamento',
+              enableWakeLock: true,
+              setOngoing: true,
+            ),
+          )
+        : LocationSettings(accuracy: precisao, distanceFilter: filtroDistancia);
 
     _gpsSub?.cancel();
     _gpsFalhou = false;
     _gpsSub = Geolocator.getPositionStream(locationSettings: configuracoes)
         .listen(
-      (pos) {
-        if (!_tipoSelecionado.usaGps) return;
+          (pos) {
+            if (!_tipoSelecionado.usaGps) return;
 
-        final novoPonto = LatLng(pos.latitude, pos.longitude);
-        final agora = DateTime.now();
+            final novoPonto = LatLng(pos.latitude, pos.longitude);
+            final agora = DateTime.now();
 
-        if (mounted) {
-          setState(() {
-            _posicaoAtual = novoPonto;
-            _altitudeAtualM = pos.altitude;
-            _gpsAtivo = _posicaoServeParaRota(pos);
-            _statusGps = _statusDaPosicao(pos);
-          });
-          if (_mapaPronto) {
-            _mapController.move(novoPonto, 16.5);
-          }
-        }
-
-        if (!_posicaoServeParaRota(pos)) return;
-
-        double metros = 0;
-        double velCalcMs = pos.speed > 0 ? pos.speed : 0;
-
-        if (_pontos.isNotEmpty) {
-          final ultimo = _pontos.last;
-          metros = Geolocator.distanceBetween(
-            ultimo.coordenada.latitude,
-            ultimo.coordenada.longitude,
-            novoPonto.latitude,
-            novoPonto.longitude,
-          );
-
-          final seg = agora.difference(ultimo.timestamp).inMilliseconds / 1000.0;
-          if (velCalcMs <= 0 && seg > 0) {
-            velCalcMs = metros / seg;
-          }
-        }
-
-        if (_stopwatch.isRunning || _pausadoAutomaticamente) {
-          if (_autoPauseAtivo && _pontos.length > 5) {
-            if (velCalcMs < 0.3 && _stopwatch.isRunning) {
-              _stopwatch.stop();
-              _pausadoAutomaticamente = true;
-            } else if (velCalcMs >= 0.7 && _pausadoAutomaticamente) {
-              _stopwatch.start();
-              _pausadoAutomaticamente = false;
-            }
-          }
-        }
-
-        if (_stopwatch.isRunning) {
-          if (_pontos.isEmpty) {
-            _pontos.add(
-              PontoRota(
-                coordenada: novoPonto,
-                altitudeM: pos.altitude,
-                velocidadeMs: velCalcMs,
-                timestamp: agora,
-              ),
-            );
-          } else if (metros >= 2 && metros <= 150) {
-            final ultimo = _pontos.last;
-            _distanciaTotalKm += metros / 1000.0;
-
-            final diffAlt = pos.altitude - ultimo.altitudeM;
-            if (diffAlt > 0.5 && diffAlt < 20) {
-              _elevacaoAcumuladaM += diffAlt;
-            } else if (diffAlt < -0.5 && diffAlt > -20) {
-              _elevacaoNegativaM += diffAlt.abs();
-            }
-            if (metros > 1) {
-              _inclinacaoAtualPct = ((diffAlt / metros) * 100).clamp(-35.0, 35.0);
-            }
-
-            _pontos.add(
-              PontoRota(
-                coordenada: novoPonto,
-                altitudeM: pos.altitude,
-                velocidadeMs: velCalcMs,
-                timestamp: agora,
-              ),
-            );
             if (mounted) {
-              _verificarParciaisEAlertas();
+              setState(() {
+                _posicaoAtual = novoPonto;
+                _altitudeAtualM = pos.altitude;
+                _gpsAtivo = _posicaoServeParaRota(pos);
+                _statusGps = _statusDaPosicao(pos);
+              });
+              if (_mapaPronto) {
+                _mapController.move(novoPonto, 16.5);
+              }
             }
-          }
-        }
 
-        if (!mounted) return;
-        setState(() {
-          _velocidadeAtualMs = velCalcMs;
-        });
-      },
-      onError: (Object erro) {
-        if (!mounted) return;
-        setState(() {
-          _gpsSub = null;
-          _gpsFalhou = true;
-          _gpsAtivo = false;
-          _statusGps = 'Falha no GPS. Toque para tentar novamente.';
-        });
-      },
-      onDone: () {
-        if (!mounted || !_tipoSelecionado.usaGps) return;
-        setState(() {
-          _gpsSub = null;
-          _gpsFalhou = true;
-          _gpsAtivo = false;
-          _statusGps = 'Rastreamento interrompido. Toque para retomar.';
-        });
-      },
-      cancelOnError: true,
-    );
+            if (!_posicaoServeParaRota(pos)) return;
+
+            double metros = 0;
+            double velCalcMs = pos.speed > 0 ? pos.speed : 0;
+
+            if (_pontos.isNotEmpty) {
+              final ultimo = _pontos.last;
+              metros = Geolocator.distanceBetween(
+                ultimo.coordenada.latitude,
+                ultimo.coordenada.longitude,
+                novoPonto.latitude,
+                novoPonto.longitude,
+              );
+
+              final seg =
+                  agora.difference(ultimo.timestamp).inMilliseconds / 1000.0;
+              if (velCalcMs <= 0 && seg > 0) {
+                velCalcMs = metros / seg;
+              }
+            }
+
+            if (_stopwatch.isRunning || _pausadoAutomaticamente) {
+              if (_autoPauseAtivo && _pontos.length > 5) {
+                if (velCalcMs < 0.3 && _stopwatch.isRunning) {
+                  _stopwatch.stop();
+                  _pausadoAutomaticamente = true;
+                } else if (velCalcMs >= 0.7 && _pausadoAutomaticamente) {
+                  _stopwatch.start();
+                  _pausadoAutomaticamente = false;
+                }
+              }
+            }
+
+            if (_stopwatch.isRunning) {
+              if (_pontos.isEmpty) {
+                _pontos.add(
+                  PontoRota(
+                    coordenada: novoPonto,
+                    altitudeM: pos.altitude,
+                    velocidadeMs: velCalcMs,
+                    timestamp: agora,
+                  ),
+                );
+              } else if (metros >= 2 && metros <= 150) {
+                final ultimo = _pontos.last;
+                _distanciaTotalKm += metros / 1000.0;
+
+                final diffAlt = pos.altitude - ultimo.altitudeM;
+                if (diffAlt > 0.5 && diffAlt < 20) {
+                  _elevacaoAcumuladaM += diffAlt;
+                } else if (diffAlt < -0.5 && diffAlt > -20) {
+                  _elevacaoNegativaM += diffAlt.abs();
+                }
+                if (metros > 1) {
+                  _inclinacaoAtualPct = ((diffAlt / metros) * 100).clamp(
+                    -35.0,
+                    35.0,
+                  );
+                }
+
+                _pontos.add(
+                  PontoRota(
+                    coordenada: novoPonto,
+                    altitudeM: pos.altitude,
+                    velocidadeMs: velCalcMs,
+                    timestamp: agora,
+                  ),
+                );
+                if (mounted) {
+                  _verificarParciaisEAlertas();
+                }
+              }
+            }
+
+            if (!mounted) return;
+            setState(() {
+              _velocidadeAtualMs = velCalcMs;
+            });
+          },
+          onError: (Object erro) {
+            if (!mounted) return;
+            setState(() {
+              _gpsSub = null;
+              _gpsFalhou = true;
+              _gpsAtivo = false;
+              _statusGps = 'Falha no GPS. Toque para tentar novamente.';
+            });
+          },
+          onDone: () {
+            if (!mounted || !_tipoSelecionado.usaGps) return;
+            setState(() {
+              _gpsSub = null;
+              _gpsFalhou = true;
+              _gpsAtivo = false;
+              _statusGps = 'Rastreamento interrompido. Toque para retomar.';
+            });
+          },
+          cancelOnError: true,
+        );
   }
 
   bool _posicaoServeParaRota(Position pos) =>
@@ -489,11 +492,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
           : '${_proximoKm.toStringAsFixed(1)} km';
       _proximoKm += passoKm;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '$distLabel concluído! Ritmo: ${_formatarRitmo(parcial.inSeconds)}',
-          ),
+      showFToast(
+        context: context,
+        title: Text(
+          '$distLabel concluído! Ritmo: ${_formatarRitmo(parcial.inSeconds)}',
         ),
       );
     }
@@ -532,8 +534,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     final parcial = total - _tempoUltimaVolta;
     if (!automatica && parcial.inMilliseconds < 500) return;
 
-    final distVolta =
-        (_distanciaTotalKm - _distanciaUltimaVoltaKm).clamp(0.0, 999.0);
+    final distVolta = (_distanciaTotalKm - _distanciaUltimaVoltaKm).clamp(
+      0.0,
+      999.0,
+    );
 
     setState(() {
       String unidade = 'volta';
@@ -546,15 +550,16 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         }
         _emBlocoForte = !_emBlocoForte;
         if (!automatica) {
-          _restanteBlocoSeg =
-              (_emBlocoForte ? _duracaoTiroSeg : _duracaoRecSeg).toDouble();
+          _restanteBlocoSeg = (_emBlocoForte ? _duracaoTiroSeg : _duracaoRecSeg)
+              .toDouble();
         }
       }
 
       _voltasManuais.insert(
         0,
         ParcialCorrida(
-          indice: _tipoSelecionado == TipoCorrida.intervalado && unidade == 'tiro'
+          indice:
+              _tipoSelecionado == TipoCorrida.intervalado && unidade == 'tiro'
               ? _contadorTiros
               : _voltasManuais.length + 1,
           unidade: unidade,
@@ -580,10 +585,9 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     final coord =
         _posicaoAtual ?? (_pontos.isNotEmpty ? _pontos.last.coordenada : null);
     if (coord == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Aguardando sinal de GPS para marcar ponto.'),
-        ),
+      showFToast(
+        context: context,
+        title: Text('Aguardando sinal de GPS para marcar ponto.'),
       );
       return;
     }
@@ -599,8 +603,9 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         ),
       );
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${tipo.rotulo} marcado no mapa!')),
+    showFToast(
+      context: context,
+      title: Text('${tipo.rotulo} marcado no mapa!'),
     );
   }
 
@@ -646,8 +651,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         : _ritmoMedioSegPorKm;
     if (atual <= 0) return 'Aguardando movimento para comparar ritmo...';
     final diff = atual - _ritmoAlvoSegPorKm;
-    if (diff.abs() <= 5) return 'No ritmo alvo (${_formatarRitmo(_ritmoAlvoSegPorKm)})';
-    if (diff > 5) return 'Acelere ${diff}s/km (alvo ${_formatarRitmo(_ritmoAlvoSegPorKm)})';
+    if (diff.abs() <= 5)
+      return 'No ritmo alvo (${_formatarRitmo(_ritmoAlvoSegPorKm)})';
+    if (diff > 5)
+      return 'Acelere ${diff}s/km (alvo ${_formatarRitmo(_ritmoAlvoSegPorKm)})';
     return 'Segure ${diff.abs()}s/km (alvo ${_formatarRitmo(_ritmoAlvoSegPorKm)})';
   }
 
@@ -676,11 +683,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
       pausaAutomaticaDetectada: _pausadoAutomaticamente,
     );
 
-    final salvar = await showDialog<bool>(
+    final salvar = await showFDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _moveriaCard,
+      builder: (ctx, style, animation) => MoveriaDialog(
         title: const Text(
           'Finalizar corrida',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -707,23 +713,26 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
           ],
         ),
         actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.pop(ctx, false),
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-            label: const Text(
+          FButton(
+            variant: .destructive,
+            onPress: () => Navigator.pop(ctx, false),
+            prefix: const Icon(
+              FLucideIcons.circleHelp,
+              color: Colors.redAccent,
+            ),
+            child: const Text(
               'Descartar',
-              style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(ctx, true),
-            icon: const Icon(Icons.save_rounded),
-            label: const Text('Salvar e ver mapa'),
-            style: FilledButton.styleFrom(
-              backgroundColor: _moveriaLima,
-              foregroundColor: _moveriaFundo,
-              textStyle: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+          FButton(
+            variant: .primary,
+            onPress: () => Navigator.pop(ctx, true),
+            prefix: const Icon(FLucideIcons.save),
+            child: const Text('Salvar e ver mapa'),
           ),
         ],
       ),
@@ -735,11 +744,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
       final healthService = HealthSyncService();
       final enviado = await healthService.salvarCorridaNoHealthConnect(sessao);
       if (mounted && !enviado) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Corrida salva localmente, mas não foi enviada ao Health Connect.',
-            ),
+        showFToast(
+          context: context,
+          title: Text(
+            'Corrida salva localmente, mas não foi enviada ao Health Connect.',
           ),
         );
       }
@@ -760,9 +768,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         final faltamMin = 25 - (_stopwatch.elapsed.inMinutes % 25);
         return _CardModo(
           corBorda: _moveriaBorda,
-          icone: Icons.water_drop_rounded,
+          icone: FLucideIcons.droplet,
           titulo: 'Alerta de hidratação ativo',
-          subtitulo: 'Próximo aviso em ~$faltamMin min · Auto-pause inteligente.',
+          subtitulo:
+              'Próximo aviso em ~$faltamMin min · Auto-pause inteligente.',
         );
 
       case TipoCorrida.intervalado:
@@ -784,9 +793,14 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: _emBlocoForte ? _moveriaLima : Colors.lightBlueAccent,
+                      color: _emBlocoForte
+                          ? _moveriaLima
+                          : Colors.lightBlueAccent,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -815,19 +829,38 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Tiro: ${_duracaoTiroSeg}s',
-                      style: const TextStyle(color: _moveriaTextoSuave, fontSize: 12)),
+                  Text(
+                    'Tiro: ${_duracaoTiroSeg}s',
+                    style: const TextStyle(
+                      color: _moveriaTextoSuave,
+                      fontSize: 12,
+                    ),
+                  ),
                   Row(
                     children: [
-                      _BotaoAjusteMini('-15s', () => setState(() {
-                        _duracaoTiroSeg = (_duracaoTiroSeg - 15).clamp(15, 600);
-                        if (_emBlocoForte) _restanteBlocoSeg = _duracaoTiroSeg.toDouble();
-                      })),
+                      _BotaoAjusteMini(
+                        '-15s',
+                        () => setState(() {
+                          _duracaoTiroSeg = (_duracaoTiroSeg - 15).clamp(
+                            15,
+                            600,
+                          );
+                          if (_emBlocoForte)
+                            _restanteBlocoSeg = _duracaoTiroSeg.toDouble();
+                        }),
+                      ),
                       const SizedBox(width: 6),
-                      _BotaoAjusteMini('+15s', () => setState(() {
-                        _duracaoTiroSeg = (_duracaoTiroSeg + 15).clamp(15, 600);
-                        if (_emBlocoForte) _restanteBlocoSeg = _duracaoTiroSeg.toDouble();
-                      })),
+                      _BotaoAjusteMini(
+                        '+15s',
+                        () => setState(() {
+                          _duracaoTiroSeg = (_duracaoTiroSeg + 15).clamp(
+                            15,
+                            600,
+                          );
+                          if (_emBlocoForte)
+                            _restanteBlocoSeg = _duracaoTiroSeg.toDouble();
+                        }),
+                      ),
                     ],
                   ),
                 ],
@@ -861,13 +894,25 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                   ),
                   Row(
                     children: [
-                      _BotaoAjusteMini('-5s', () => setState(() {
-                        _ritmoAlvoSegPorKm = (_ritmoAlvoSegPorKm - 5).clamp(180, 720);
-                      })),
+                      _BotaoAjusteMini(
+                        '-5s',
+                        () => setState(() {
+                          _ritmoAlvoSegPorKm = (_ritmoAlvoSegPorKm - 5).clamp(
+                            180,
+                            720,
+                          );
+                        }),
+                      ),
                       const SizedBox(width: 6),
-                      _BotaoAjusteMini('+5s', () => setState(() {
-                        _ritmoAlvoSegPorKm = (_ritmoAlvoSegPorKm + 5).clamp(180, 720);
-                      })),
+                      _BotaoAjusteMini(
+                        '+5s',
+                        () => setState(() {
+                          _ritmoAlvoSegPorKm = (_ritmoAlvoSegPorKm + 5).clamp(
+                            180,
+                            720,
+                          );
+                        }),
+                      ),
                     ],
                   ),
                 ],
@@ -875,7 +920,11 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
               const SizedBox(height: 4),
               Text(
                 _textoStatusRitmoAlvo(),
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -884,10 +933,11 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
       case TipoCorrida.subida:
         return _CardModo(
           corBorda: Colors.greenAccent.withValues(alpha: 0.5),
-          icone: Icons.terrain_rounded,
+          icone: FLucideIcons.mountain,
           titulo:
               'Inclinação ${_inclinacaoAtualPct.toStringAsFixed(1)}% · +${_elevacaoAcumuladaM.round()}m / -${_elevacaoNegativaM.round()}m',
-          subtitulo: 'Altitude atual: ${_altitudeAtualM.round()} m (cálculo em tempo real).',
+          subtitulo:
+              'Altitude atual: ${_altitudeAtualM.round()} m (cálculo em tempo real).',
         );
 
       case TipoCorrida.esteira:
@@ -905,29 +955,39 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Velocidade da esteira',
-                      style: TextStyle(color: _moveriaTextoSuave, fontSize: 11)),
-                  Text('${_velocidadeEsteiraKmh.toStringAsFixed(1)} km/h',
-                      style: const TextStyle(
-                        color: _moveriaLima,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      )),
+                  const Text(
+                    'Velocidade da esteira',
+                    style: TextStyle(color: _moveriaTextoSuave, fontSize: 11),
+                  ),
+                  Text(
+                    '${_velocidadeEsteiraKmh.toStringAsFixed(1)} km/h',
+                    style: const TextStyle(
+                      color: _moveriaLima,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ],
               ),
               Row(
                 children: [
-                  _BotaoAjusteMini('-0,5', () => setState(() {
-                    _velocidadeEsteiraKmh =
-                        (_velocidadeEsteiraKmh - 0.5).clamp(2.0, 22.0);
-                    _velocidadeAtualMs = _velocidadeEsteiraKmh / 3.6;
-                  })),
+                  _BotaoAjusteMini(
+                    '-0,5',
+                    () => setState(() {
+                      _velocidadeEsteiraKmh = (_velocidadeEsteiraKmh - 0.5)
+                          .clamp(2.0, 22.0);
+                      _velocidadeAtualMs = _velocidadeEsteiraKmh / 3.6;
+                    }),
+                  ),
                   const SizedBox(width: 6),
-                  _BotaoAjusteMini('+0,5', () => setState(() {
-                    _velocidadeEsteiraKmh =
-                        (_velocidadeEsteiraKmh + 0.5).clamp(2.0, 22.0);
-                    _velocidadeAtualMs = _velocidadeEsteiraKmh / 3.6;
-                  })),
+                  _BotaoAjusteMini(
+                    '+0,5',
+                    () => setState(() {
+                      _velocidadeEsteiraKmh = (_velocidadeEsteiraKmh + 0.5)
+                          .clamp(2.0, 22.0);
+                      _velocidadeAtualMs = _velocidadeEsteiraKmh / 3.6;
+                    }),
+                  ),
                 ],
               ),
             ],
@@ -939,7 +999,9 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
         final aFrente = diffM >= 0;
         final prog = (_distanciaTotalKm / _distanciaProvaKm).clamp(0.0, 1.0);
         final projecao = _ritmoMedioSegPorKm > 0
-            ? Duration(seconds: (_distanciaProvaKm * _ritmoMedioSegPorKm).round())
+            ? Duration(
+                seconds: (_distanciaProvaKm * _ritmoMedioSegPorKm).round(),
+              )
             : null;
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -967,25 +1029,20 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                       fontSize: 13,
                     ),
                   ),
-                  DropdownButtonHideUnderline(
-                    child: DropdownButton<double>(
+                  FSelect<double>.rich(
+                    format: (value) => value.toString(),
+                    control: .lifted(
                       value: _distanciaProvaKm,
-                      dropdownColor: _moveriaCard,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                      items: const [
-                        DropdownMenuItem(value: 5.0, child: Text('5 km')),
-                        DropdownMenuItem(value: 10.0, child: Text('10 km')),
-                        DropdownMenuItem(value: 21.1, child: Text('21,1 km')),
-                        DropdownMenuItem(value: 42.2, child: Text('42,2 km')),
-                      ],
-                      onChanged: (v) {
+                      onChange: (v) {
                         if (v != null) setState(() => _distanciaProvaKm = v);
                       },
                     ),
+                    children: const [
+                      FSelectItem(value: 5.0, title: Text('5 km')),
+                      FSelectItem(value: 10.0, title: Text('10 km')),
+                      FSelectItem(value: 21.1, title: Text('21,1 km')),
+                      FSelectItem(value: 42.2, title: Text('42,2 km')),
+                    ],
                   ),
                 ],
               ),
@@ -1017,30 +1074,19 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     final centroInicial = _posicaoAtual ?? const LatLng(-23.3050, -45.9658);
     final coords = _pontos.map((p) => p.coordenada).toList();
 
-    return Scaffold(
-      backgroundColor: _moveriaFundo,
-      appBar: AppBar(
-        backgroundColor: _moveriaFundo,
-        elevation: 0,
-        titleSpacing: 16,
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: Row(
           children: [
             const MoveriaLogo.appBar(altura: 24),
             const SizedBox(width: 12),
             Expanded(
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<TipoCorrida>(
+              child: FSelect<TipoCorrida>.rich(
+                format: (value) => value.rotulo,
+                control: .lifted(
                   value: _tipoSelecionado,
-                  dropdownColor: _moveriaCard,
-                  style: const TextStyle(
-                    color: _moveriaLima,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
-                  items: TipoCorrida.values
-                      .map((t) => DropdownMenuItem(value: t, child: Text(t.rotulo)))
-                      .toList(),
-                  onChanged: (v) {
+                  onChange: (v) {
                     if (v != null) {
                       setState(() {
                         _tipoSelecionado = v;
@@ -1059,24 +1105,22 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                     }
                   },
                 ),
+                children: TipoCorrida.values
+                    .map((t) => FSelectItem(value: t, title: Text(t.rotulo)))
+                    .toList(),
               ),
             ),
           ],
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _finalizarOuDescartar,
-              child: const Text(
-                'Finalizar',
-                style: TextStyle(color: _moveriaLima, fontWeight: FontWeight.w800),
-              ),
-            ),
+        suffixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.check),
+            semanticsTooltip: 'Finalizar corrida',
+            onPress: _finalizarOuDescartar,
           ),
         ],
       ),
-      body: Column(
+      child: Column(
         children: [
           if (!isIndoor)
             SizedBox(
@@ -1113,7 +1157,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                                 decoration: BoxDecoration(
                                   color: _moveriaLima,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.black, width: 3),
+                                  border: Border.all(
+                                    color: Colors.black,
+                                    width: 3,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1124,8 +1171,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                               height: 28,
                               child: Icon(
                                 pi.tipo == TipoPontoMapa.hidratacao
-                                    ? Icons.water_drop_rounded
-                                    : Icons.place_rounded,
+                                    ? FLucideIcons.droplet
+                                    : FLucideIcons.mapPin,
                                 color: pi.tipo == TipoPontoMapa.hidratacao
                                     ? Colors.lightBlueAccent
                                     : Colors.amberAccent,
@@ -1142,11 +1189,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                     left: 10,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 310),
-                      child: InkWell(
-                        onTap: _precisaoLocalizacaoReduzida || _gpsFalhou
+                      child: FTappable(
+                        onPress: _precisaoLocalizacaoReduzida || _gpsFalhou
                             ? _aoTocarStatusGps
                             : null,
-                        borderRadius: BorderRadius.circular(20),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -1160,7 +1206,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.gps_fixed_rounded,
+                                FLucideIcons.crosshair,
                                 size: 14,
                                 color: _gpsAtivo
                                     ? _moveriaLima
@@ -1185,7 +1231,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                                 const Padding(
                                   padding: EdgeInsets.only(left: 5),
                                   child: Icon(
-                                    Icons.open_in_new_rounded,
+                                    FLucideIcons.externalLink,
                                     size: 12,
                                     color: _moveriaLima,
                                   ),
@@ -1211,18 +1257,18 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                       children: [
                         FloatingActionButton.small(
                           heroTag: 'poi',
-                          backgroundColor: _moveriaCard,
                           foregroundColor: Colors.amberAccent,
-                          onPressed: () => _marcarPontoNoMapa(TipoPontoMapa.interesse),
-                          child: const Icon(Icons.add_location_alt_rounded, size: 18),
+                          onPressed: () =>
+                              _marcarPontoNoMapa(TipoPontoMapa.interesse),
+                          child: const Icon(FLucideIcons.mapPinPlus, size: 18),
                         ),
                         const SizedBox(width: 6),
                         FloatingActionButton.small(
                           heroTag: 'agua',
-                          backgroundColor: _moveriaCard,
                           foregroundColor: Colors.lightBlueAccent,
-                          onPressed: () => _marcarPontoNoMapa(TipoPontoMapa.hidratacao),
-                          child: const Icon(Icons.water_drop_rounded, size: 18),
+                          onPressed: () =>
+                              _marcarPontoNoMapa(TipoPontoMapa.hidratacao),
+                          child: const Icon(FLucideIcons.droplet, size: 18),
                         ),
                       ],
                     ),
@@ -1241,7 +1287,9 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                     color: _moveriaCard,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: rodando ? _moveriaLima.withValues(alpha: 0.45) : _moveriaBorda,
+                      color: rodando
+                          ? _moveriaLima.withValues(alpha: 0.45)
+                          : _moveriaBorda,
                     ),
                   ),
                   child: Column(
@@ -1259,9 +1307,18 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _MiniMetrica('DISTÂNCIA', '${_distanciaTotalKm.toStringAsFixed(2)} km'),
-                          _MiniMetrica('RITMO ATUAL', _formatarRitmo(_ritmoInstantaneoSegPorKm)),
-                          _MiniMetrica('RITMO MÉDIO', _formatarRitmo(_ritmoMedioSegPorKm)),
+                          _MiniMetrica(
+                            'DISTÂNCIA',
+                            '${_distanciaTotalKm.toStringAsFixed(2)} km',
+                          ),
+                          _MiniMetrica(
+                            'RITMO ATUAL',
+                            _formatarRitmo(_ritmoInstantaneoSegPorKm),
+                          ),
+                          _MiniMetrica(
+                            'RITMO MÉDIO',
+                            _formatarRitmo(_ritmoMedioSegPorKm),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -1270,8 +1327,14 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _MiniMetrica('VELOCIDADE', '${_velocidadeAtualKmh.toStringAsFixed(1)} km/h'),
-                          _MiniMetrica('ALTITUDE', '${_altitudeAtualM.round()} m'),
+                          _MiniMetrica(
+                            'VELOCIDADE',
+                            '${_velocidadeAtualKmh.toStringAsFixed(1)} km/h',
+                          ),
+                          _MiniMetrica(
+                            'ALTITUDE',
+                            '${_altitudeAtualM.round()} m',
+                          ),
                           _MiniMetrica('CALORIAS', '$_caloriasEstimadas kcal'),
                         ],
                       ),
@@ -1282,32 +1345,26 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _alternarPausa,
-                        icon: Icon(rodando ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                        label: Text(rodando ? 'Pausar' : 'Retomar'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: _moveriaBorda),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                      child: FButton(
+                        variant: .outline,
+                        onPress: _alternarPausa,
+                        prefix: Icon(
+                          rodando ? FLucideIcons.pause : FLucideIcons.play,
                         ),
+                        child: Text(rodando ? 'Pausar' : 'Retomar'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: FilledButton.icon(
-                        onPressed: isIndoor
+                      child: FButton(
+                        variant: .primary,
+                        onPress: isIndoor
                             ? () => _adicionarDistanciaEsteira(1.0)
                             : () => _marcarVoltaManual(),
-                        icon: Icon(isIndoor ? Icons.add_rounded : Icons.flag_rounded),
-                        label: Text(_tipoSelecionado.rotuloVolta),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _moveriaLima,
-                          foregroundColor: _moveriaFundo,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                        prefix: Icon(
+                          isIndoor ? FLucideIcons.plus : FLucideIcons.flag,
                         ),
+                        child: Text(_tipoSelecionado.rotuloVolta),
                       ),
                     ),
                   ],
@@ -1317,27 +1374,24 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                   Row(
                     children: [
                       Expanded(
-                        child: CheckboxListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
+                        child: FCheckbox(
+                          label: const Text(
+                            'Pausa automática',
+                            style: TextStyle(fontSize: 12, color: Colors.white),
+                          ),
                           value: _autoPauseAtivo,
-                          activeColor: _moveriaLima,
-                          checkColor: _moveriaFundo,
-                          title: const Text('Pausa automática',
-                              style: TextStyle(fontSize: 12, color: Colors.white)),
-                          onChanged: (v) => setState(() => _autoPauseAtivo = v ?? true),
+                          onChange: (v) => setState(() => _autoPauseAtivo = v),
                         ),
                       ),
                       Expanded(
-                        child: CheckboxListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
+                        child: FCheckbox(
+                          label: const Text(
+                            'Ocultar início/fim',
+                            style: TextStyle(fontSize: 12, color: Colors.white),
+                          ),
                           value: _ocultarInicioEFim,
-                          activeColor: _moveriaLima,
-                          checkColor: _moveriaFundo,
-                          title: const Text('Ocultar início/fim',
-                              style: TextStyle(fontSize: 12, color: Colors.white)),
-                          onChanged: (v) => setState(() => _ocultarInicioEFim = v ?? false),
+                          onChange: (v) =>
+                              setState(() => _ocultarInicioEFim = v),
                         ),
                       ),
                     ],
@@ -1382,11 +1436,21 @@ class _CardModo extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titulo,
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-                Text(subtitulo,
-                    style: const TextStyle(color: _moveriaTextoSuave, fontSize: 11)),
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  subtitulo,
+                  style: const TextStyle(
+                    color: _moveriaTextoSuave,
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1403,9 +1467,8 @@ class _BotaoAjusteMini extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+    return FTappable(
+      onPress: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
@@ -1413,9 +1476,14 @@ class _BotaoAjusteMini extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _moveriaBorda),
         ),
-        child: Text(texto,
-            style: const TextStyle(
-                color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        child: Text(
+          texto,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
 import '../../data/moveria_store.dart';
 import '../corrida/corrida_registro_modelos.dart';
 import '../treinos/treinos_modelos.dart';
@@ -47,11 +51,11 @@ class HistoricoPage extends StatefulWidget {
 }
 
 class _HistoricoPageState extends State<HistoricoPage> {
-  static const _corFundo = Color(0xFF0B1016);
-  static const _corCard = Color(0xFF151C25);
-  static const _corBorda = Color(0xFF293440);
-  static const _corTextoSuave = Color(0xFFA5B0BC);
-  static const _corLima = Color(0xFFC5E878);
+  static const _corFundo = Color(0xFF0C1219);
+  static const _corCard = Color(0xFF151E28);
+  static const _corBorda = Color(0xFF2B3946);
+  static const _corTextoSuave = Color(0xFFA0ADB9);
+  static const _corLima = Color(0xFF70D8CB);
 
   String _filtro = 'Todos';
 
@@ -116,10 +120,9 @@ class _HistoricoPageState extends State<HistoricoPage> {
       }
     } catch (erro) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Não foi possível carregar o histórico local: $erro'),
-          ),
+        showFToast(
+          context: context,
+          title: Text('Não foi possível carregar o histórico local: $erro'),
         );
       }
     }
@@ -164,10 +167,9 @@ class _HistoricoPageState extends State<HistoricoPage> {
       }
     } catch (erro) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Não foi possível excluir o registro salvo: $erro'),
-          ),
+        showFToast(
+          context: context,
+          title: Text('Não foi possível excluir o registro salvo: $erro'),
         );
       }
       return;
@@ -176,20 +178,19 @@ class _HistoricoPageState extends State<HistoricoPage> {
     setState(() {
       _itens.removeWhere((e) => e.id == item.id);
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('"${item.titulo}" removido do histórico.')),
+    showFToast(
+      context: context,
+      title: Text('"${item.titulo}" removido do histórico.'),
     );
   }
 
   void _abrirDetalhes(ItemHistorico item) {
     final ehCorrida = item.tipo == TipoAtividade.corrida;
 
-    showModalBottomSheet(
+    showFSheet(
       context: context,
-      backgroundColor: _corCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      side: .btt,
+      useSafeArea: true,
       builder: (context) {
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -211,9 +212,7 @@ class _HistoricoPageState extends State<HistoricoPage> {
               Row(
                 children: [
                   Icon(
-                    ehCorrida
-                        ? Icons.directions_run_rounded
-                        : Icons.fitness_center_rounded,
+                    ehCorrida ? FLucideIcons.circleHelp : FLucideIcons.dumbbell,
                     color: _corLima,
                   ),
                   const SizedBox(width: 10),
@@ -274,17 +273,14 @@ class _HistoricoPageState extends State<HistoricoPage> {
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
+                child: FButton(
+                  variant: .destructive,
+                  onPress: () {
                     Navigator.of(context).pop();
                     _excluirItem(item);
                   },
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Excluir registro'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
-                    side: const BorderSide(color: Colors.redAccent),
-                  ),
+                  prefix: const Icon(FLucideIcons.circleHelp),
+                  child: const Text('Excluir registro'),
                 ),
               ),
             ],
@@ -309,9 +305,9 @@ class _HistoricoPageState extends State<HistoricoPage> {
             (soma, item) => soma + item.calorias!,
           );
 
-    return Scaffold(
-      backgroundColor: _corFundo,
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Resumo do filtro atual
@@ -344,17 +340,11 @@ class _HistoricoPageState extends State<HistoricoPage> {
             spacing: 8,
             children: ['Todos', 'Corrida', 'Musculação'].map((opcao) {
               final ativo = _filtro == opcao;
-              return ChoiceChip(
-                label: Text(opcao),
-                selected: ativo,
-                onSelected: (_) => setState(() => _filtro = opcao),
-                selectedColor: _corLima,
-                backgroundColor: _corCard,
-                side: BorderSide(color: ativo ? _corLima : _corBorda),
-                labelStyle: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: ativo ? _corFundo : Colors.white,
-                ),
+              return FButton(
+                variant: ativo ? .primary : .outline,
+                size: .sm,
+                onPress: () => setState(() => _filtro = opcao),
+                child: Text(opcao),
               );
             }).toList(),
           ),
@@ -379,22 +369,7 @@ class _HistoricoPageState extends State<HistoricoPage> {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: _corBorda),
                 ),
-                child: ListTile(
-                  onTap: () => _abrirDetalhes(item),
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: _corLima.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      item.tipo == TipoAtividade.corrida
-                          ? Icons.directions_run_rounded
-                          : Icons.fitness_center_rounded,
-                      color: _corLima,
-                      size: 22,
-                    ),
-                  ),
+                child: MoveriaActionTile(
                   title: Text(
                     item.titulo,
                     style: const TextStyle(
@@ -419,6 +394,20 @@ class _HistoricoPageState extends State<HistoricoPage> {
                       ),
                     ),
                   ),
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: _corLima.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      item.tipo == TipoAtividade.corrida
+                          ? FLucideIcons.circleHelp
+                          : FLucideIcons.dumbbell,
+                      color: _corLima,
+                      size: 22,
+                    ),
+                  ),
                   trailing: Text(
                     '${item.duracaoMin}m',
                     style: const TextStyle(
@@ -427,6 +416,7 @@ class _HistoricoPageState extends State<HistoricoPage> {
                       fontSize: 13,
                     ),
                   ),
+                  onPress: () => _abrirDetalhes(item),
                 ),
               ),
         ],
@@ -450,7 +440,7 @@ class _MiniMetrica extends StatelessWidget {
           style: const TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            color: Color(0xFFA5B0BC),
+            color: Color(0xFFA0ADB9),
           ),
         ),
         const SizedBox(height: 4),

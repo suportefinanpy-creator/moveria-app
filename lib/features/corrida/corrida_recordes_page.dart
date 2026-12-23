@@ -1,10 +1,14 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
+const Color _corFundo = Color(0xFF0C1219);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 enum OrigemRecorde {
   oficial('Oficial'),
@@ -66,53 +70,49 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
     final valorCtrl = TextEditingController();
     OrigemRecorde origem = OrigemRecorde.treino;
 
-    await showDialog<void>(
+    await showFDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => AlertDialog(
-          backgroundColor: _corCard,
+      builder: (ctx, style, animation) => StatefulBuilder(
+        builder: (ctx, setModal) => MoveriaDialog(
           title: Text(
             'Registrar: $categoria',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: valorCtrl,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Valor (ex.: 21:45, 18,5 km, 4:32 /km)',
-                  labelStyle: TextStyle(color: _corTextoSuave, fontSize: 12),
-                ),
+              FTextField(
+                control: .managed(controller: valorCtrl),
+                label: const Text('Valor (ex.: 21:45)'),
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<OrigemRecorde>(
-                initialValue: origem,
-                dropdownColor: _corCard,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Origem do recorde',
-                  labelStyle: TextStyle(color: _corTextoSuave, fontSize: 12),
+              FSelect<OrigemRecorde>.rich(
+                format: (value) => value.rotulo,
+                control: .lifted(
+                  value: origem,
+                  onChange: (v) {
+                    if (v != null) setModal(() => origem = v);
+                  },
                 ),
-                items: OrigemRecorde.values
-                    .map(
-                      (o) => DropdownMenuItem(value: o, child: Text(o.rotulo)),
-                    )
+                label: Text('Origem do recorde'),
+                children: OrigemRecorde.values
+                    .map((o) => FSelectItem(value: o, title: Text(o.rotulo)))
                     .toList(),
-                onChanged: (v) {
-                  if (v != null) setModal(() => origem = v);
-                },
               ),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
+            FButton(
+              variant: .ghost,
+              onPress: () => Navigator.pop(ctx),
               child: const Text('Cancelar'),
             ),
-            FilledButton(
-              onPressed: () {
+            FButton(
+              variant: .primary,
+              onPress: () {
                 final texto = valorCtrl.text.trim();
                 if (texto.isEmpty) return;
                 final novo = RecordePessoal(
@@ -127,10 +127,6 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
                 });
                 Navigator.pop(ctx);
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: _corLima,
-                foregroundColor: _corFundo,
-              ),
               child: const Text('Salvar recorde'),
             ),
           ],
@@ -144,16 +140,9 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _corFundo,
-      appBar: AppBar(
-        backgroundColor: _corFundo,
-        title: const Text(
-          'Recordes e Conquistas',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-      ),
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           for (final cat in _categorias)
@@ -164,8 +153,7 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: _corBorda),
               ),
-              child: ListTile(
-                leading: const Icon(Icons.emoji_events_rounded, color: Colors.amberAccent),
+              child: MoveriaActionTile(
                 title: Text(
                   cat,
                   style: const TextStyle(
@@ -179,13 +167,24 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
                       ? '${_recordesAtuais[cat]!.valor} · ${_recordesAtuais[cat]!.origem.rotulo} · ${_fmtData(_recordesAtuais[cat]!.data)}'
                       : 'Sem registro ainda — toque para cadastrar',
                   style: TextStyle(
-                    color: _recordesAtuais.containsKey(cat) ? _corLima : _corTextoSuave,
+                    color: _recordesAtuais.containsKey(cat)
+                        ? _corLima
+                        : _corTextoSuave,
                     fontSize: 12,
                   ),
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.edit_rounded, color: _corLima, size: 18),
-                  onPressed: () => _cadastrarManualmente(cat),
+                leading: const Icon(
+                  FLucideIcons.trophy,
+                  color: Colors.amberAccent,
+                ),
+                trailing: FButton.icon(
+                  variant: .outline,
+                  onPress: () => _cadastrarManualmente(cat),
+                  child: const Icon(
+                    FLucideIcons.pencil,
+                    color: _corLima,
+                    size: 18,
+                  ),
                 ),
               ),
             ),
@@ -221,12 +220,19 @@ class _CorridaRecordesPageState extends State<CorridaRecordesPage> {
                     Expanded(
                       child: Text(
                         '${h.categoria} (${h.origem.rotulo})',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     Text(
                       '${h.valor} · ${_fmtData(h.data)}',
-                      style: const TextStyle(color: _corLima, fontSize: 12, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        color: _corLima,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),

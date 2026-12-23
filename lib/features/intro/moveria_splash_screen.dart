@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import '/widget/moveria_logo.dart';
 
@@ -62,9 +63,9 @@ class _MoveriaSplashScreenState extends State<MoveriaSplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0B1016),
-      body: Center(
+    return FScaffold(
+      childPad: false,
+      child: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
           child: ScaleTransition(
@@ -79,7 +80,7 @@ class _MoveriaSplashScreenState extends State<MoveriaSplashScreen>
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Color(0xFFC5E878),
+                    color: Color(0xFF70D8CB),
                   ),
                 ),
               ],

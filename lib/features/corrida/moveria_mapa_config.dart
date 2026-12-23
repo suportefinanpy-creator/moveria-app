@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 /// Estilos oficiais do MapTiler disponíveis no Moveria.
 enum EstiloMapaMoveria {
-  escuro('Escuro', 'streets-v2-dark', Icons.dark_mode_rounded),
-  outdoor('Outdoor', 'outdoor-v2', Icons.terrain_rounded),
-  satelite('Satélite', 'hybrid', Icons.satellite_alt_rounded);
+  escuro('Escuro', 'streets-v2-dark', FLucideIcons.moon),
+  outdoor('Outdoor', 'outdoor-v2', FLucideIcons.mountain),
+  satelite('Satélite', 'hybrid', FLucideIcons.satellite);
 
   const EstiloMapaMoveria(this.rotulo, this.idMapTiler, this.icone);
 
@@ -37,7 +38,9 @@ class MoveriaMapaConfig {
     EstiloMapaMoveria estilo = EstiloMapaMoveria.escuro,
   }) {
     return TileLayer(
-      key: ValueKey(estilo), // Recarrega os tiles de forma limpa ao trocar de estilo
+      key: ValueKey(
+        estilo,
+      ), // Recarrega os tiles de forma limpa ao trocar de estilo
       urlTemplate: urlTemplate(estilo),
       userAgentPackageName: userAgentPackageName,
       maxZoom: 20,
@@ -61,28 +64,23 @@ class BotaoEstiloMapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF151C25).withValues(alpha: 0.92),
+      color: const Color(0xFF151E28).withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(12),
       elevation: 4,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onAlternar,
+      child: FTappable(
+        onPress: onAlternar,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFFC5E878).withValues(alpha: 0.35),
+              color: const Color(0xFF70D8CB).withValues(alpha: 0.35),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                estiloAtual.icone,
-                color: const Color(0xFFC5E878),
-                size: 16,
-              ),
+              Icon(estiloAtual.icone, color: const Color(0xFF70D8CB), size: 16),
               const SizedBox(width: 6),
               Text(
                 estiloAtual.rotulo,

@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
 import '../../data/moveria_store.dart';
 import '../corrida/corrida_registro_modelos.dart';
 import '../recuperacao/recuperacao_modelos.dart';
@@ -7,11 +11,11 @@ import '../treinos/treinos_modelos.dart';
 import 'painel_detalhe_sheet.dart';
 import 'painel_modelos.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+const Color _corFundo = Color(0xFF0C1219);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 enum _PeriodoPainel {
   seteDias('7D', 7),
@@ -209,7 +213,7 @@ class _PainelPageState extends State<PainelPage> {
           subtitulo:
               '${c.distanciaTotalKm.toStringAsFixed(2)} km · ${_fmtMinutos(c.tempoTotal.inMinutes)}',
           data: c.dataHora,
-          icone: Icons.directions_run_rounded,
+          icone: FLucideIcons.circleHelp,
           cor: _corLima,
         ),
       );
@@ -221,7 +225,7 @@ class _PainelPageState extends State<PainelPage> {
           subtitulo:
               '${t.grupoMuscular} · ${t.duracaoMinutos} min · ${t.volumeKg.round()} kg',
           data: t.dataHora,
-          icone: Icons.fitness_center_rounded,
+          icone: FLucideIcons.dumbbell,
           cor: Colors.lightBlueAccent,
         ),
       );
@@ -233,7 +237,7 @@ class _PainelPageState extends State<PainelPage> {
           subtitulo:
               'Sono ${ci.qualidadeSono}/5 · Disposição ${ci.disposicaoFisica}/5',
           data: ci.data,
-          icone: Icons.favorite_rounded,
+          icone: FLucideIcons.heart,
           cor: Colors.pinkAccent,
         ),
       );
@@ -278,9 +282,9 @@ class _PainelPageState extends State<PainelPage> {
     final semDadosGeral =
         _corridas.isEmpty && _treinos.isEmpty && _checkIns.isEmpty;
 
-    return Scaffold(
-      backgroundColor: _corFundo,
-      body: RefreshIndicator(
+    return FScaffold(
+      childPad: false,
+      child: RefreshIndicator(
         color: _corLima,
         backgroundColor: _corCard,
         onRefresh: _carregar,
@@ -326,7 +330,7 @@ class _PainelPageState extends State<PainelPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
-                        Icons.local_fire_department_rounded,
+                        FLucideIcons.flame,
                         size: 16,
                         color: Colors.orangeAccent,
                       ),
@@ -358,25 +362,11 @@ class _PainelPageState extends State<PainelPage> {
                 children: _PeriodoPainel.values.map((p) {
                   final ativo = _periodo == p;
                   return Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _periodo = p),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          color: ativo ? _corLima : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          p.rotulo,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: ativo ? _corFundo : _corTextoSuave,
-                          ),
-                        ),
-                      ),
+                    child: FButton(
+                      variant: ativo ? .primary : .ghost,
+                      size: .sm,
+                      onPress: () => setState(() => _periodo = p),
+                      child: Text(p.rotulo),
                     ),
                   );
                 }).toList(),
@@ -399,7 +389,7 @@ class _PainelPageState extends State<PainelPage> {
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1B2A27), Color(0xFF151C25)],
+                    colors: [Color(0xFF1B2A27), Color(0xFF151E28)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -421,11 +411,7 @@ class _PainelPageState extends State<PainelPage> {
                             color: _corLima,
                           ),
                         ),
-                        const Icon(
-                          Icons.bolt_rounded,
-                          color: _corLima,
-                          size: 20,
-                        ),
+                        const Icon(FLucideIcons.zap, color: _corLima, size: 20),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -535,7 +521,7 @@ class _PainelPageState extends State<PainelPage> {
                     titulo: 'Distância',
                     valor: '${km.toStringAsFixed(1)} km',
                     subtitulo: '${corridas.length} corrida(s)',
-                    icone: Icons.directions_run_rounded,
+                    icone: FLucideIcons.circleHelp,
                     cor: _corLima,
                     onTap: () {
                       mostrarDetalheIndicador(
@@ -555,7 +541,7 @@ class _PainelPageState extends State<PainelPage> {
                     titulo: 'Tempo médio',
                     valor: '$tempoMedio min',
                     subtitulo: 'por sessão',
-                    icone: Icons.timer_rounded,
+                    icone: FLucideIcons.timer,
                     cor: Colors.orangeAccent,
                     onTap: () {
                       mostrarDetalheIndicador(
@@ -575,7 +561,7 @@ class _PainelPageState extends State<PainelPage> {
                     titulo: 'Volume total',
                     valor: '${volumeKg.round()} kg',
                     subtitulo: '${treinos.length} treino(s)',
-                    icone: Icons.fitness_center_rounded,
+                    icone: FLucideIcons.dumbbell,
                     cor: Colors.lightBlueAccent,
                     onTap: () {
                       mostrarDetalheIndicador(
@@ -595,7 +581,7 @@ class _PainelPageState extends State<PainelPage> {
                     titulo: 'Bem-estar',
                     valor: '${checkIns.length}',
                     subtitulo: 'check-in(s) no período',
-                    icone: Icons.favorite_rounded,
+                    icone: FLucideIcons.heart,
                     cor: Colors.pinkAccent,
                     onTap: () {
                       mostrarDetalheIndicador(
@@ -659,12 +645,7 @@ class _PainelPageState extends State<PainelPage> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: _corBorda),
                     ),
-                    child: ListTile(
-                      dense: true,
-                      leading: CircleAvatar(
-                        backgroundColor: item.cor.withValues(alpha: 0.14),
-                        child: Icon(item.icone, color: item.cor, size: 18),
-                      ),
+                    child: MoveriaActionTile(
                       title: Text(
                         item.titulo,
                         style: const TextStyle(
@@ -679,6 +660,10 @@ class _PainelPageState extends State<PainelPage> {
                           color: _corTextoSuave,
                           fontSize: 12,
                         ),
+                      ),
+                      leading: CircleAvatar(
+                        backgroundColor: item.cor.withValues(alpha: 0.14),
+                        child: Icon(item.icone, color: item.cor, size: 18),
                       ),
                       trailing: Text(
                         _fmtDataCurta(item.data),
@@ -778,54 +763,50 @@ class _CardKpiClicavel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: _corCard,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _corBorda),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icone, size: 18, color: cor),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: _corTextoSuave,
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    valor,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+    return FCard(
+      child: FTappable(
+        onPress: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(icone, size: 18, color: cor),
+                  const Icon(
+                    FLucideIcons.chevronRight,
+                    size: 16,
+                    color: _corTextoSuave,
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      valor,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  '$titulo · $subtitulo',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10, color: _corTextoSuave),
-                ),
-              ],
-            ),
-          ],
+                  Text(
+                    '$titulo · $subtitulo',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: _corTextoSuave),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -863,7 +844,7 @@ class _EstadoVazioProfissional extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(Icons.insights_rounded, size: 46, color: _corLima),
+          Icon(FLucideIcons.chartNoAxesCombined, size: 46, color: _corLima),
           SizedBox(height: 14),
           Text(
             'Seu painel está pronto',

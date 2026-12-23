@@ -1,7 +1,8 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +13,11 @@ import 'package:share_plus/share_plus.dart';
 import 'corrida_registro_modelos.dart';
 import 'moveria_mapa_config.dart';
 
-const Color _moveriaFundo = Color(0xFF0B1016);
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaFundo = Color(0xFF0C1219);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 class CorridaMapaResumoPage extends StatefulWidget {
   const CorridaMapaResumoPage({super.key, required this.sessao});
@@ -81,8 +82,9 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível compartilhar o mapa: $e')),
+      showFToast(
+        context: context,
+        title: Text('Não foi possível compartilhar o mapa: $e'),
       );
     } finally {
       if (mounted) {
@@ -115,12 +117,9 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
         ? trajeto[trajeto.length ~/ 2]
         : const LatLng(-23.3050, -45.9658);
 
-    return Scaffold(
-      backgroundColor: _moveriaFundo,
-      appBar: AppBar(
-        backgroundColor: _moveriaFundo,
-        elevation: 0,
-        titleSpacing: 16,
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: const Row(
           children: [
             MoveriaLogo.appBar(altura: 24),
@@ -135,9 +134,16 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Compartilhar percurso',
+        prefixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.arrowLeft),
+            semanticsLabel: 'Voltar',
+            onPress: () => Navigator.of(context).maybePop(),
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            semanticsTooltip: 'Compartilhar percurso',
             icon: _compartilhando
                 ? const SizedBox(
                     width: 18,
@@ -147,12 +153,12 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
                       color: _moveriaLima,
                     ),
                   )
-                : const Icon(Icons.share_rounded, color: _moveriaLima),
-            onPressed: _compartilhando ? null : _compartilharCardMapa,
+                : const Icon(FLucideIcons.share2, color: _moveriaLima),
+            onPress: _compartilhando ? null : _compartilharCardMapa,
           ),
         ],
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           RepaintBoundary(
@@ -207,15 +213,13 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
             ),
           ),
           const SizedBox(height: 10),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _ocultarInicioFim,
-            activeThumbColor: _moveriaLima,
-            title: const Text(
+          FSwitch(
+            label: const Text(
               'Ocultar endereço de início e término (privacidade)',
               style: TextStyle(fontSize: 13, color: Colors.white),
             ),
-            onChanged: (v) => setState(() => _ocultarInicioFim = v),
+            value: _ocultarInicioFim,
+            onChange: (v) => setState(() => _ocultarInicioFim = v),
           ),
           const SizedBox(height: 12),
           Container(
@@ -305,14 +309,9 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
               ),
           ],
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, s),
-            style: FilledButton.styleFrom(
-              backgroundColor: _moveriaLima,
-              foregroundColor: _moveriaFundo,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              textStyle: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+          FButton(
+            variant: .primary,
+            onPress: () => Navigator.pop(context, s),
             child: const Text('Concluir'),
           ),
         ],

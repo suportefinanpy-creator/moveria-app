@@ -1,36 +1,32 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+
 import 'painel_modelos.dart';
 
-const Color _bgSheet = Color(0xFF151C25);
+const Color _bgSheet = Color(0xFF151E28);
 const Color _bgBarraFundo = Color(0xFF212834);
-const Color _bordaSheet = Color(0xFF293440);
-const Color _textoSuave = Color(0xFFA5B0BC);
+const Color _bordaSheet = Color(0xFF2B3946);
+const Color _textoSuave = Color(0xFFA0ADB9);
 
 Future<void> mostrarDetalheIndicador(
   BuildContext context, {
   required DetalheIndicador detalhe,
   required Color corDestaque,
 }) {
-  return showModalBottomSheet<void>(
+  return showFSheet<void>(
     context: context,
-    backgroundColor: _bgSheet,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (ctx) => _PainelDetalheSheet(
-      detalhe: detalhe,
-      corDestaque: corDestaque,
-    ),
+    side: .btt,
+    mainAxisMaxRatio: null,
+    useSafeArea: true,
+    builder: (ctx) =>
+        _PainelDetalheSheet(detalhe: detalhe, corDestaque: corDestaque),
   );
 }
 
 class _PainelDetalheSheet extends StatefulWidget {
-  const _PainelDetalheSheet({
-    required this.detalhe,
-    required this.corDestaque,
-  });
+  const _PainelDetalheSheet({required this.detalhe, required this.corDestaque});
 
   final DetalheIndicador detalhe;
   final Color corDestaque;
@@ -67,7 +63,8 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
         ? 0.0
         : pontos.map((p) => p.valor).reduce(math.max);
 
-    final pontoAtivo = _indiceSelecionado != null &&
+    final pontoAtivo =
+        _indiceSelecionado != null &&
             _indiceSelecionado! >= 0 &&
             _indiceSelecionado! < pontos.length
         ? pontos[_indiceSelecionado!]
@@ -141,7 +138,7 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
               height: 180,
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B1016),
+                color: const Color(0xFF0C1219),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _bordaSheet),
               ),
@@ -155,8 +152,9 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
                           setState(() {
-                            _indiceSelecionado =
-                                _indiceSelecionado == i ? null : i;
+                            _indiceSelecionado = _indiceSelecionado == i
+                                ? null
+                                : i;
                           });
                         },
                         child: Column(
@@ -175,8 +173,8 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
                                       color: _indiceSelecionado == i
                                           ? cor
                                           : _indiceSelecionado == null
-                                              ? cor.withValues(alpha: 0.85)
-                                              : _bgBarraFundo,
+                                          ? cor.withValues(alpha: 0.85)
+                                          : _bgBarraFundo,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                   ),
@@ -241,10 +239,7 @@ class _PainelDetalheSheetState extends State<_PainelDetalheSheet> {
 }
 
 class _MiniResumo extends StatelessWidget {
-  const _MiniResumo({
-    required this.titulo,
-    required this.valor,
-  });
+  const _MiniResumo({required this.titulo, required this.valor});
 
   final String titulo;
   final String valor;
@@ -255,7 +250,7 @@ class _MiniResumo extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF0B1016),
+          color: const Color(0xFF0C1219),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _bordaSheet),
         ),

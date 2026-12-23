@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import 'data/moveria_store.dart';
+import 'theme/moveria_design.dart';
 
 import 'features/painel/painel_page.dart';
 import 'features/treinos/treinos_page.dart';
@@ -33,116 +35,103 @@ class MoveriaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const scheme = ColorScheme.dark(
-      primary: Color(0xFFC5E878),
-      onPrimary: Color(0xFF17200D),
-      secondary: Color(0xFF8BD5C2),
-      onSecondary: Color(0xFF10231E),
-      surface: Color(0xFF151C25),
-      onSurface: Color(0xFFF2F5F7),
-      error: Color(0xFFFF8A80),
-      outline: Color(0xFF34404D),
-    );
-    const lightScheme = ColorScheme.light(
-      primary: Color(0xFF4B6517),
-      onPrimary: Colors.white,
-      secondary: Color(0xFF286558),
-      onSecondary: Colors.white,
-      surface: Color(0xFFF6F8F3),
-      onSurface: Color(0xFF182019),
-      error: Color(0xFFBA1A1A),
-      outline: Color(0xFF74796D),
-    );
     return MaterialApp(
       title: 'Moveria',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: lightScheme,
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: scheme,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0B1016),
-        canvasColor: const Color(0xFF0B1016),
-        dividerColor: const Color(0xFF293440),
+      theme: ThemeData.light(useMaterial3: false).copyWith(
+        colorScheme: ColorScheme.light(
+          primary: moveriaForuiDark.colors.primary,
+          onPrimary: moveriaForuiDark.colors.primaryForeground,
+          secondary: moveriaForuiDark.colors.secondary,
+          onSecondary: moveriaForuiDark.colors.secondaryForeground,
+          surface: moveriaForuiDark.colors.background,
+          onSurface: moveriaForuiDark.colors.foreground,
+        ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0B1016),
-          foregroundColor: Color(0xFFF2F5F7),
-          surfaceTintColor: Colors.transparent,
+          backgroundColor: Color(0xFF0C1219),
+          foregroundColor: Color(0xFFEAF1F4),
           elevation: 0,
           centerTitle: false,
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFF151C25),
-          surfaceTintColor: Colors.transparent,
+          color: moveriaForuiDark.colors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: moveriaForuiDark.colors.border),
+          ),
+        ),
+        inputDecorationTheme: _inputDecorationTheme,
+        dialogTheme: const DialogThemeData(
+          backgroundColor: Color(0xFF151E28),
+          surfaceTintColor: Color(0xFF151E28),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(20)),
+          ),
+        ),
+      ),
+      darkTheme: ThemeData.dark(useMaterial3: false).copyWith(
+        colorScheme: ColorScheme.dark(
+          primary: moveriaForuiDark.colors.primary,
+          onPrimary: moveriaForuiDark.colors.primaryForeground,
+          secondary: moveriaForuiDark.colors.secondary,
+          onSecondary: moveriaForuiDark.colors.secondaryForeground,
+          surface: moveriaForuiDark.colors.background,
+          onSurface: moveriaForuiDark.colors.foreground,
+          error: moveriaForuiDark.colors.error,
+          outline: moveriaForuiDark.colors.border,
+        ),
+        scaffoldBackgroundColor: moveriaForuiDark.colors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0C1219),
+          foregroundColor: Color(0xFFEAF1F4),
           elevation: 0,
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          color: moveriaForuiDark.colors.card,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFF293440)),
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: moveriaForuiDark.colors.border),
           ),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFF151C25),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFF34404D)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFF34404D)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFC5E878), width: 1.5),
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.1,
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 46),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            side: const BorderSide(color: Color(0xFF34404D)),
-          ),
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: const Color(0xFF19232B),
-          selectedColor: const Color(0xFF26351E),
-          secondarySelectedColor: const Color(0xFF26351E),
-          side: const BorderSide(color: Color(0xFF34404D)),
+        inputDecorationTheme: _inputDecorationTheme,
+        dialogTheme: const DialogThemeData(
+          backgroundColor: Color(0xFF151E28),
+          surfaceTintColor: Color(0xFF151E28),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          labelStyle: const TextStyle(
-            color: Color(0xFFF2F5F7),
-            fontWeight: FontWeight.w600,
+            borderRadius: BorderRadius.all(Radius.circular(20)),
           ),
         ),
+      ),
+      builder: (context, child) => FTheme(
+        data: moveriaForuiDark,
+        child: FToaster(child: FTooltipGroup(child: child!)),
       ),
       home: const MoveriaShell(),
     );
   }
 }
+
+final InputDecorationTheme _inputDecorationTheme = InputDecorationTheme(
+  filled: true,
+  fillColor: const Color(0xFF151E28),
+  labelStyle: const TextStyle(color: Color(0xFFA0ADB9)),
+  hintStyle: const TextStyle(color: Color(0xFF788692)),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: Color(0xFF2B3946)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: Color(0xFF2B3946)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: Color(0xFF70D8CB), width: 1.5),
+  ),
+);
 
 class _ItemMenu {
   const _ItemMenu({
@@ -169,12 +158,9 @@ class MoveriaShell extends StatefulWidget {
 
 class _MoveriaShellState extends State<MoveriaShell> {
   int _abaAtual = 0;
-  bool _corridaExpandido = true;
+  bool _menuMobileAberto = false;
 
-  static const _corLima = Color(0xFFC5E878);
-  static const _corSuperficie = Color(0xFF101720);
-  static const _corBorda = Color(0xFF293440);
-  static const _corTextoSuave = Color(0xFFA5B0BC);
+  static const _corLima = Color(0xFF70D8CB);
 
   static const List<Widget> _paginas = [
     PainelPage(), // 0
@@ -210,97 +196,97 @@ class _MoveriaShellState extends State<MoveriaShell> {
 
   static const List<_ItemMenu> _itensMenu = [
     _ItemMenu(
-      icone: Icons.dashboard_outlined,
-      iconeAtivo: Icons.dashboard_rounded,
+      icone: FLucideIcons.layoutDashboard,
+      iconeAtivo: FLucideIcons.layoutDashboard,
       rotulo: 'Painel',
       indicePagina: 0,
     ),
     _ItemMenu(
-      icone: Icons.fitness_center_outlined,
-      iconeAtivo: Icons.fitness_center_rounded,
+      icone: FLucideIcons.dumbbell,
+      iconeAtivo: FLucideIcons.dumbbell,
       rotulo: 'Treinos',
       indicePagina: 1,
     ),
     _ItemMenu(
-      icone: Icons.favorite_outline_rounded,
-      iconeAtivo: Icons.favorite_rounded,
+      icone: FLucideIcons.heart,
+      iconeAtivo: FLucideIcons.heart,
       rotulo: 'Recuperação',
       indicePagina: 2,
     ),
     _ItemMenu(
-      icone: Icons.directions_run_outlined,
-      iconeAtivo: Icons.directions_run_rounded,
+      icone: FLucideIcons.activity,
+      iconeAtivo: FLucideIcons.activity,
       rotulo: 'Corrida',
       subitens: [
         _ItemMenu(
-          icone: Icons.speed_outlined,
-          iconeAtivo: Icons.speed_rounded,
+          icone: FLucideIcons.gauge,
+          iconeAtivo: FLucideIcons.gauge,
           rotulo: 'Dashboard',
           indicePagina: 3,
         ),
         _ItemMenu(
-          icone: Icons.calculate_outlined,
-          iconeAtivo: Icons.calculate_rounded,
+          icone: FLucideIcons.calculator,
+          iconeAtivo: FLucideIcons.calculator,
           rotulo: 'Calculadoras',
           indicePagina: 4,
         ),
         _ItemMenu(
-          icone: Icons.emoji_events_outlined,
-          iconeAtivo: Icons.emoji_events_rounded,
+          icone: FLucideIcons.trophy,
+          iconeAtivo: FLucideIcons.trophy,
           rotulo: 'Recordes',
           indicePagina: 5,
         ),
         _ItemMenu(
-          icone: Icons.flag_outlined,
-          iconeAtivo: Icons.flag_rounded,
+          icone: FLucideIcons.flag,
+          iconeAtivo: FLucideIcons.flag,
           rotulo: 'Metas',
           indicePagina: 6,
         ),
         _ItemMenu(
-          icone: Icons.sync_outlined,
-          iconeAtivo: Icons.sync_rounded,
+          icone: FLucideIcons.refreshCw,
+          iconeAtivo: FLucideIcons.refreshCw,
           rotulo: 'Integrações',
           indicePagina: 7,
         ),
         _ItemMenu(
-          icone: Icons.settings_outlined,
-          iconeAtivo: Icons.settings_rounded,
+          icone: FLucideIcons.settings,
+          iconeAtivo: FLucideIcons.settings,
           rotulo: 'Configurações',
           indicePagina: 8,
         ),
         _ItemMenu(
-          icone: Icons.shield_outlined,
-          iconeAtivo: Icons.shield_rounded,
+          icone: FLucideIcons.shield,
+          iconeAtivo: FLucideIcons.shield,
           rotulo: 'Segurança',
           indicePagina: 9,
         ),
       ],
     ),
     _ItemMenu(
-      icone: Icons.history_outlined,
-      iconeAtivo: Icons.history_rounded,
+      icone: FLucideIcons.history,
+      iconeAtivo: FLucideIcons.history,
       rotulo: 'Histórico',
       indicePagina: 10,
     ),
     _ItemMenu(
-      icone: Icons.info_outline_rounded,
-      iconeAtivo: Icons.info_rounded,
+      icone: FLucideIcons.circleHelp,
+      iconeAtivo: FLucideIcons.circleHelp,
       rotulo: 'Sobre',
       indicePagina: 11,
     ),
     _ItemMenu(
-      icone: Icons.person_outline_rounded,
-      iconeAtivo: Icons.person_rounded,
+      icone: FLucideIcons.userRound,
+      iconeAtivo: FLucideIcons.userRound,
       rotulo: 'Perfil',
       indicePagina: 12,
     ),
   ];
 
   void _selecionarAba(int indice, {bool fecharDrawer = false}) {
-    setState(() => _abaAtual = indice);
-    if (fecharDrawer) {
-      Navigator.of(context).pop();
-    }
+    setState(() {
+      _abaAtual = indice;
+      if (fecharDrawer) _menuMobileAberto = false;
+    });
   }
 
   Widget _construirItemSimples({
@@ -313,48 +299,11 @@ class _MoveriaShellState extends State<MoveriaShell> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: 4, left: ehSubitem ? 14 : 0),
-      child: Material(
-        color: ativo ? _corLima.withValues(alpha: 0.14) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _selecionarAba(indice, fecharDrawer: ehDrawer),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ehSubitem ? 12 : 14,
-              vertical: ehSubitem ? 10 : 12,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  ativo ? item.iconeAtivo : item.icone,
-                  size: ehSubitem ? 19 : 22,
-                  color: ativo ? _corLima : _corTextoSuave,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    item.rotulo,
-                    style: TextStyle(
-                      fontSize: ehSubitem ? 13 : 14,
-                      fontWeight: ativo ? FontWeight.w800 : FontWeight.w500,
-                      color: ativo ? _corLima : Colors.white,
-                    ),
-                  ),
-                ),
-                if (ativo)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: _corLima,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+      child: FSidebarItem(
+        icon: Icon(ativo ? item.iconeAtivo : item.icone),
+        label: Text(item.rotulo),
+        selected: ativo,
+        onPress: () => _selecionarAba(indice, fecharDrawer: ehDrawer),
       ),
     );
   }
@@ -367,149 +316,76 @@ class _MoveriaShellState extends State<MoveriaShell> {
       (sub) => sub.indicePagina == _abaAtual,
     );
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Column(
-        children: [
-          Material(
-            color: algumSubitemAtivo
-                ? _corLima.withValues(alpha: 0.08)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () =>
-                  setState(() => _corridaExpandido = !_corridaExpandido),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      algumSubitemAtivo ? item.iconeAtivo : item.icone,
-                      size: 22,
-                      color: algumSubitemAtivo ? _corLima : _corTextoSuave,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        item.rotulo,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: algumSubitemAtivo
-                              ? FontWeight.w800
-                              : FontWeight.w500,
-                          color: algumSubitemAtivo ? _corLima : Colors.white,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      _corridaExpandido
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      size: 20,
-                      color: algumSubitemAtivo ? _corLima : _corTextoSuave,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_corridaExpandido) ...[
-            const SizedBox(height: 4),
-            for (final sub in item.subitens)
-              _construirItemSimples(
-                item: sub,
-                ehDrawer: ehDrawer,
-                ehSubitem: true,
-              ),
-          ],
-        ],
-      ),
+    return FSidebarItem(
+      icon: Icon(algumSubitemAtivo ? item.iconeAtivo : item.icone),
+      label: Text(item.rotulo),
+      selected: algumSubitemAtivo,
+      initiallyExpanded: true,
+      children: [
+        for (final sub in item.subitens)
+          _construirItemSimples(item: sub, ehDrawer: ehDrawer, ehSubitem: true),
+      ],
     );
   }
 
   Widget _construirConteudoMenu({required bool ehDrawer}) {
-    return Container(
-      width: 276,
-      decoration: const BoxDecoration(
-        color: _corSuperficie,
-        border: Border(right: BorderSide(color: _corBorda)),
-      ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(11),
-                    decoration: BoxDecoration(
-                      color: _corLima.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Icon(
-                      Icons.bolt_rounded,
-                      color: _corLima,
-                      size: 25,
-                    ),
+    return SizedBox(
+      width: 286,
+      child: FSidebar.raw(
+        header: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 16, 14),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: _corLima.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: _corLima.withValues(alpha: 0.3)),
                   ),
-                  const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'MOVERIA',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.4,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(height: 3),
-                      Text(
-                        'MOVIMENTO COM PROPÓSITO',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                          color: _corTextoSuave,
-                        ),
-                      ),
-                    ],
+                  child: const Icon(
+                    FLucideIcons.zap,
+                    color: _corLima,
+                    size: 23,
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 0, 12, 8),
-              child: Text(
-                'SEU ESPAÇO',
-                style: TextStyle(
-                  color: _corTextoSuave.withValues(alpha: 0.8),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
                 ),
-              ),
+                const SizedBox(width: 12),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'MOVERIA',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'MOVIMENTO COM PROP\u00d3SITO',
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  for (final item in _itensMenu)
-                    if (item.subitens.isNotEmpty)
-                      _construirGrupoExpansivel(item: item, ehDrawer: ehDrawer)
-                    else
-                      _construirItemSimples(item: item, ehDrawer: ehDrawer),
-                ],
-              ),
-            ),
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
+          children: [
+            for (final item in _itensMenu)
+              if (item.subitens.isNotEmpty)
+                _construirGrupoExpansivel(item: item, ehDrawer: ehDrawer)
+              else
+                _construirItemSimples(item: item, ehDrawer: ehDrawer),
           ],
         ),
       ),
@@ -520,43 +396,63 @@ class _MoveriaShellState extends State<MoveriaShell> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final ehTelaGrande = constraints.maxWidth >= 720;
-
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: const Color(0xFF0B1016),
+        final ehTelaGrande = constraints.maxWidth >= 860;
+        return FScaffold(
+          header: FHeader.nested(
             title: Text(
               ehTelaGrande ? _titulosPaginas[_abaAtual] : 'Moveria',
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            actions: [
-              IconButton(
-                tooltip: 'Recuperação e bem-estar',
+            titleAlignment: AlignmentDirectional.centerStart,
+            prefixes: ehTelaGrande
+                ? const []
+                : [
+                    FHeaderAction(
+                      icon: const Icon(FLucideIcons.menu),
+                      semanticsLabel: 'Abrir menu',
+                      onPress: () => setState(
+                        () => _menuMobileAberto = !_menuMobileAberto,
+                      ),
+                    ),
+                  ],
+            suffixes: [
+              FHeaderAction(
                 icon: Icon(
                   _abaAtual == 2
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_outline_rounded,
-                  color: _corLima,
+                      ? FLucideIcons.heartHandshake
+                      : FLucideIcons.heart,
                 ),
-                onPressed: () => _selecionarAba(2),
+                semanticsTooltip: 'Recupera\u00e7\u00e3o e bem-estar',
+                onPress: () => _selecionarAba(2),
               ),
             ],
           ),
-          drawer: ehTelaGrande
-              ? null
-              : Drawer(
-                  backgroundColor: _corSuperficie,
-                  child: _construirConteudoMenu(ehDrawer: true),
-                ),
-          body: Row(
+          sidebar: ehTelaGrande
+              ? _construirConteudoMenu(ehDrawer: false)
+              : null,
+          childPad: false,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              if (ehTelaGrande) ...[
-                _construirConteudoMenu(ehDrawer: false),
-                const VerticalDivider(width: 1, color: _corBorda),
-              ],
-              Expanded(
-                child: IndexedStack(index: _abaAtual, children: _paginas),
-              ),
+              IndexedStack(index: _abaAtual, children: _paginas),
+              if (!ehTelaGrande && _menuMobileAberto)
+                Positioned.fill(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: GestureDetector(
+                          onTap: () =>
+                              setState(() => _menuMobileAberto = false),
+                          child: const ColoredBox(color: Color(0xAA05090D)),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _construirConteudoMenu(ehDrawer: true),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         );

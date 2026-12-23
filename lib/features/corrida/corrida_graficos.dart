@@ -1,11 +1,13 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
 import 'corrida_modelos.dart';
 
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 class CardGrafico extends StatelessWidget {
   const CardGrafico({
@@ -121,9 +123,7 @@ class GraficoBarras extends StatelessWidget {
                       width: comparativo ? 12 : 18,
                       height: altura,
                       decoration: BoxDecoration(
-                        color: p.valor == 0
-                            ? _corBorda
-                            : cor,
+                        color: p.valor == 0 ? _corBorda : cor,
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),

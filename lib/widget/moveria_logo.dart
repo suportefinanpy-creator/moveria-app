@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum EstiloLogoMoveria {
   completo, // Logo completa
-  appBar,   // Ícone e texto horizontal para cabeçalhos
-  emblema,  // Apenas o símbolo de movimento
+  appBar, // Ícone e texto horizontal para cabeçalhos
+  emblema, // Apenas o símbolo de movimento
 }
 
 class MoveriaLogo extends StatelessWidget {
@@ -76,7 +76,7 @@ class MoveriaLogo extends StatelessWidget {
               width: 5,
               height: 5,
               decoration: const BoxDecoration(
-                color: Color(0xFFC5E878),
+                color: Color(0xFF70D8CB),
                 shape: BoxShape.circle,
               ),
             ),
@@ -90,10 +90,7 @@ class MoveriaLogo extends StatelessWidget {
           children: [
             SizedBox(
               height: altura,
-              child: Image.asset(
-                assetPath,
-                fit: BoxFit.contain,
-              ),
+              child: Image.asset(assetPath, fit: BoxFit.contain),
             ),
           ],
         );

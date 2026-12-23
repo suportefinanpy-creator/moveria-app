@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
 import '../../data/moveria_store.dart';
 import 'corrida_graficos.dart';
 import 'corrida_mapa_resumo_page.dart';
@@ -7,10 +11,10 @@ import 'corrida_modelos.dart';
 import 'corrida_registro_modelos.dart';
 import 'execucao_corrida_page.dart';
 
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 enum _FiltroGrafico { volume, desempenho, comparativos, distribuicao }
 
@@ -59,12 +63,9 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
   }
 
   void _mostrarErroArmazenamento(Object erro) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Não foi possível salvar/carregar os dados locais: $erro',
-        ),
-      ),
+    showFToast(
+      context: context,
+      title: Text('Não foi possível salvar/carregar os dados locais: $erro'),
     );
   }
 
@@ -104,12 +105,11 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
         _corridasSalvas.removeWhere((corrida) => corrida.id == sessao.id);
         _corridasSalvas.insert(0, sessao);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Corrida salva! ${sessao.distanciaTotalKm.toStringAsFixed(2)} km · '
-            '${sessao.tipo.rotulo}',
-          ),
+      showFToast(
+        context: context,
+        title: Text(
+          'Corrida salva! ${sessao.distanciaTotalKm.toStringAsFixed(2)} km · '
+          '${sessao.tipo.rotulo}',
         ),
       );
     }
@@ -117,10 +117,9 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
 
   Future<void> _confirmarExclusaoCorrida(int index) async {
     final corrida = _corridasSalvas[index];
-    final confirmar = await showDialog<bool>(
+    final confirmar = await showFDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _corCard,
+      builder: (ctx, style, animation) => MoveriaDialog(
         title: const Text(
           'Excluir corrida?',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -130,16 +129,14 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
           style: const TextStyle(color: _corTextoSuave),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(ctx, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-            ),
+          FButton(
+            variant: .destructive,
+            onPress: () => Navigator.pop(ctx, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -156,8 +153,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
     }
     if (!mounted) return;
     setState(() => _corridasSalvas.removeAt(index));
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Corrida excluída.')));
+    showFToast(context: context, title: Text('Corrida excluída.'));
   }
 
   ResumoDashboardCorrida _calcularResumoAtual() {
@@ -326,15 +322,10 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                 ],
               ),
             ),
-            FilledButton.icon(
-              onPressed: _iniciarNovaCorrida,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Iniciar'),
-              style: FilledButton.styleFrom(
-                backgroundColor: _corLima,
-                foregroundColor: const Color(0xFF0B1016),
-                textStyle: const TextStyle(fontWeight: FontWeight.w800),
-              ),
+            FButton(
+              onPress: _iniciarNovaCorrida,
+              prefix: const Icon(FLucideIcons.play),
+              child: const Text('Iniciar'),
             ),
           ],
         ),
@@ -344,13 +335,13 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF19221D),
+            color: const Color(0xFF142724),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _corLima.withValues(alpha: 0.35)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.bolt_rounded, color: _corLima, size: 22),
+              const Icon(FLucideIcons.zap, color: _corLima, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -375,7 +366,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                 etiqueta: 'PRÓXIMO TREINO',
                 titulo: d.proximoTreinoTitulo,
                 subtitulo: d.proximoTreinoSubtitulo,
-                icone: Icons.event_rounded,
+                icone: FLucideIcons.calendarDays,
                 cor: Colors.lightBlueAccent,
               ),
             ),
@@ -385,7 +376,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                 etiqueta: 'ÚLTIMA CORRIDA',
                 titulo: d.ultimaCorridaTitulo,
                 subtitulo: d.ultimaCorridaSubtitulo,
-                icone: Icons.directions_run_rounded,
+                icone: FLucideIcons.circleHelp,
                 cor: _corLima,
               ),
             ),
@@ -414,19 +405,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _corBorda),
               ),
-              child: ListTile(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          CorridaMapaResumoPage(sessao: _corridasSalvas[i]),
-                    ),
-                  );
-                },
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFF19221D),
-                  child: Icon(Icons.map_rounded, color: _corLima, size: 20),
-                ),
+              child: MoveriaActionTile(
                 title: Text(
                   '${_corridasSalvas[i].tipo.rotulo} · '
                   '${_corridasSalvas[i].distanciaTotalKm.toStringAsFixed(2)} km',
@@ -442,14 +421,27 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
                   '${ResumoDashboardCorrida.formatarRitmo(_corridasSalvas[i].ritmoMedioSegPorKm)}',
                   style: const TextStyle(color: _corTextoSuave, fontSize: 12),
                 ),
-                trailing: IconButton(
-                  tooltip: 'Excluir corrida',
-                  icon: const Icon(
-                    Icons.delete_outline_rounded,
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFF142724),
+                  child: Icon(FLucideIcons.map, color: _corLima, size: 20),
+                ),
+                trailing: FButton.icon(
+                  variant: .outline,
+                  onPress: () => _confirmarExclusaoCorrida(i),
+                  semanticsTooltip: 'Excluir corrida',
+                  child: const Icon(
+                    FLucideIcons.circleHelp,
                     color: Colors.redAccent,
                   ),
-                  onPressed: () => _confirmarExclusaoCorrida(i),
                 ),
+                onPress: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          CorridaMapaResumoPage(sessao: _corridasSalvas[i]),
+                    ),
+                  );
+                },
               ),
             ),
           const SizedBox(height: 12),
@@ -469,31 +461,31 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
             _CardKpi(
               'Km no mês',
               '${d.kmMes.toStringAsFixed(1)} km',
-              Icons.calendar_view_month_rounded,
+              FLucideIcons.calendarDays,
               _corLima,
             ),
             _CardKpi(
               'Km na semana',
               '${d.kmSemana.toStringAsFixed(1)} km',
-              Icons.view_week_rounded,
+              FLucideIcons.calendarRange,
               Colors.lightBlueAccent,
             ),
             _CardKpi(
               'Km no ano',
               '${d.kmAno.toStringAsFixed(1)} km',
-              Icons.public_rounded,
+              FLucideIcons.globe,
               _corLima,
             ),
             _CardKpi(
               'Corridas realizadas',
               '${d.totalCorridas}',
-              Icons.directions_run_rounded,
+              FLucideIcons.circleHelp,
               Colors.purpleAccent,
             ),
             _CardKpi(
               'Tempo total',
               ResumoDashboardCorrida.formatarTempoTotal(d.tempoTotalMin),
-              Icons.timer_rounded,
+              FLucideIcons.timer,
               Colors.orangeAccent,
             ),
             _CardKpi(
@@ -501,7 +493,7 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
               d.ritmoMedioSegPorKm > 0
                   ? ResumoDashboardCorrida.formatarRitmo(d.ritmoMedioSegPorKm)
                   : '--:-- /km',
-              Icons.speed_rounded,
+              FLucideIcons.gauge,
               _corLima,
             ),
             _CardKpi(
@@ -509,79 +501,79 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
               d.melhorRitmoSegPorKm > 0
                   ? ResumoDashboardCorrida.formatarRitmo(d.melhorRitmoSegPorKm)
                   : '--:-- /km',
-              Icons.flash_on_rounded,
+              FLucideIcons.zap,
               Colors.amberAccent,
             ),
             _CardKpi(
               'Maior distância',
               '${d.maiorDistanciaKm.toStringAsFixed(1)} km',
-              Icons.route_rounded,
+              FLucideIcons.route,
               Colors.lightBlueAccent,
             ),
             _CardKpi(
               'Maior duração',
               ResumoDashboardCorrida.formatarTempoTotal(d.maiorDuracaoMin),
-              Icons.hourglass_bottom_rounded,
+              FLucideIcons.hourglass,
               Colors.purpleAccent,
             ),
             _CardKpi(
               'Média km / treino',
               '${d.mediaKmPorTreino.toStringAsFixed(1)} km',
-              Icons.straighten_rounded,
+              FLucideIcons.ruler,
               Colors.tealAccent,
             ),
             _CardKpi(
               'Treinos / semana',
               '${d.mediaTreinosPorSemana.toStringAsFixed(1)}x',
-              Icons.repeat_rounded,
+              FLucideIcons.repeat,
               _corLima,
             ),
             _CardKpi(
               'Calorias estimadas',
               '${d.caloriasTotaisMes} kcal',
-              Icons.local_fire_department_rounded,
+              FLucideIcons.flame,
               Colors.deepOrangeAccent,
             ),
             _CardKpi(
               'FC média',
               d.fcMediaBpm > 0 ? '${d.fcMediaBpm} bpm' : '-- bpm',
-              Icons.favorite_rounded,
+              FLucideIcons.heart,
               Colors.pinkAccent,
             ),
             _CardKpi(
               'FC máxima',
               d.fcMaxBpm > 0 ? '${d.fcMaxBpm} bpm' : '-- bpm',
-              Icons.monitor_heart_rounded,
+              FLucideIcons.heartPulse,
               Colors.redAccent,
             ),
             _CardKpi(
               'Velocidade média',
               '${d.velocidadeMediaKmh.toStringAsFixed(1)} km/h',
-              Icons.air_rounded,
+              FLucideIcons.wind,
               Colors.lightBlueAccent,
             ),
             _CardKpi(
               'Elevação positiva',
               '+${d.elevacaoPositivaM} m',
-              Icons.terrain_rounded,
+              FLucideIcons.mountain,
               Colors.greenAccent,
             ),
             _CardKpi(
               'Dias ativos',
               '${d.diasAtivosMes} dias',
-              Icons.today_rounded,
+              FLucideIcons.calendar,
               Colors.amberAccent,
             ),
             _CardKpi(
               'Sequência metas',
               '${d.sequenciaMetas} sem.',
-              Icons.workspace_premium_rounded,
+              FLucideIcons.award,
               _corLima,
             ),
             _CardKpi(
               'Planejamento',
               '${d.percentualPlanejamento.round()}%',
-              Icons.check_circle_rounded,
+              FLucideIcons.circleCheck,
               _corLima,
             ),
           ],
@@ -680,17 +672,11 @@ class _CorridaDashboardPageState extends State<CorridaDashboardPage> {
 
   Widget _chipFiltro(String rotulo, _FiltroGrafico filtro) {
     final ativo = _filtroAtivo == filtro;
-    return ChoiceChip(
-      label: Text(rotulo),
-      selected: ativo,
-      onSelected: (_) => setState(() => _filtroAtivo = filtro),
-      selectedColor: _corLima,
-      backgroundColor: _corCard,
-      labelStyle: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        color: ativo ? const Color(0xFF0B1016) : Colors.white,
-      ),
+    return FButton(
+      variant: ativo ? .primary : .outline,
+      size: .sm,
+      onPress: () => setState(() => _filtroAtivo = filtro),
+      child: Text(rotulo),
     );
   }
 }

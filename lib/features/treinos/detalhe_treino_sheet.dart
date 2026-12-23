@@ -1,25 +1,24 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import 'ficha_treino_modelos.dart';
 import 'treinos_modelos.dart';
 
-const Color _bgSheet = Color(0xFF151C25);
-const Color _bgInterno = Color(0xFF0B1016);
-const Color _borda = Color(0xFF293440);
-const Color _textoSuave = Color(0xFFA5B0BC);
-const Color _lima = Color(0xFFC5E878);
+const Color _bgSheet = Color(0xFF151E28);
+const Color _bgInterno = Color(0xFF0C1219);
+const Color _borda = Color(0xFF2B3946);
+const Color _textoSuave = Color(0xFFA0ADB9);
+const Color _lima = Color(0xFF70D8CB);
 
 Future<void> mostrarDetalheTreino(
   BuildContext context, {
   required RegistroTreino treino,
 }) {
-  return showModalBottomSheet<void>(
+  return showFSheet<void>(
     context: context,
-    backgroundColor: _bgSheet,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    side: .btt,
+    mainAxisMaxRatio: null,
+    useSafeArea: true,
     builder: (_) => _DetalheTreinoSheet(treino: treino),
   );
 }
@@ -368,4 +367,3 @@ class _MiniInfo extends StatelessWidget {
     );
   }
 }
-

@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
 import 'ficha_treino_modelos.dart';
 import 'treinos_modelos.dart';
 
-const Color _moveriaFundo = Color(0xFF0B1016);
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaCardDestaque = Color(0xFF19221D);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaFundo = Color(0xFF0C1219);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaCardDestaque = Color(0xFF142724);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 String _rotuloTipoSerie(TipoSerie tipo) => switch (tipo) {
   TipoSerie.aquecimento => 'Aquecimento',
@@ -198,11 +202,10 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
 
   Future<void> _finalizarTreino() async {
     var rpe = 5.0;
-    final rpeFinal = await showDialog<double>(
+    final rpeFinal = await showFDialog<double>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: _moveriaCard,
+      builder: (ctx, style, animation) => StatefulBuilder(
+        builder: (ctx, setDialogState) => MoveriaDialog(
           title: const Text(
             'Finalizar treino?',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -225,28 +228,25 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Slider(
+              MoveriaSlider(
                 value: rpe,
                 min: 1,
                 max: 10,
                 divisions: 9,
                 label: rpe.round().toString(),
-                activeColor: _moveriaLima,
                 onChanged: (valor) => setDialogState(() => rpe = valor),
               ),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
+            FButton(
+              variant: .ghost,
+              onPress: () => Navigator.pop(ctx),
               child: const Text('Continuar'),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, rpe),
-              style: FilledButton.styleFrom(
-                backgroundColor: _moveriaLima,
-                foregroundColor: _moveriaFundo,
-              ),
+            FButton(
+              variant: .primary,
+              onPress: () => Navigator.pop(ctx, rpe),
               child: const Text('Concluir'),
             ),
           ],
@@ -296,63 +296,54 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
     final seriesCtrl = TextEditingController();
     final descansoCtrl = TextEditingController(text: '90');
 
-    final nome = await showDialog<String>(
+    final nome = await showFDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _moveriaCard,
+      builder: (ctx, style, animation) => MoveriaDialog(
         title: const Text('Adicionar exercicio'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: nomeCtrl,
-                autofocus: true,
+              FTextField(
+                control: .managed(controller: nomeCtrl),
+                label: Text('Nome do exercicio'),
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Nome do exercicio',
-                ),
+                autofocus: true,
               ),
-              TextField(
-                controller: cargaCtrl,
+              FTextField(
+                control: .managed(controller: cargaCtrl),
+                label: Text('Carga por serie (kg)'),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Carga por serie (kg)',
-                ),
               ),
-              TextField(
-                controller: repeticoesCtrl,
+              FTextField(
+                control: .managed(controller: repeticoesCtrl),
+                label: Text('Repeticoes por serie'),
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Repeticoes por serie',
-                ),
               ),
-              TextField(
-                controller: seriesCtrl,
+              FTextField(
+                control: .managed(controller: seriesCtrl),
+                label: Text('Numero de series'),
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Numero de series',
-                ),
               ),
-              TextField(
-                controller: descansoCtrl,
+              FTextField(
+                control: .managed(controller: descansoCtrl),
+                label: Text('Descanso (segundos)'),
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Descanso (segundos)',
-                ),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(ctx),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () {
+          FButton(
+            variant: .primary,
+            onPress: () {
               final nome = nomeCtrl.text.trim();
               final carga = double.tryParse(
                 cargaCtrl.text.trim().replaceAll(',', '.'),
@@ -368,10 +359,9 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                   series > 0) {
                 Navigator.pop(ctx, nome);
               } else {
-                ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(
-                    content: Text('Preencha nome, carga, repeticoes e series.'),
-                  ),
+                showFToast(
+                  context: ctx,
+                  title: Text('Preencha nome, carga, repeticoes e series.'),
                 );
               }
             },
@@ -416,28 +406,29 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
         ? 0.0
         : _seriesConcluidas / _totalSeries;
 
-    return Scaffold(
-      backgroundColor: _moveriaFundo,
-      appBar: AppBar(
-        backgroundColor: _moveriaFundo,
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: Text(
           widget.nomeTreino,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         ),
-        actions: [
-          TextButton(
-            onPressed: _finalizarTreino,
-            child: const Text(
-              'Finalizar',
-              style: TextStyle(
-                color: _moveriaLima,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        prefixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.arrowLeft),
+            semanticsLabel: 'Voltar',
+            onPress: Navigator.of(context).maybePop,
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.check),
+            semanticsTooltip: 'Salvar / finalizar',
+            onPress: _finalizarTreino,
           ),
         ],
       ),
-      body: Column(
+      child: Column(
         children: [
           // Painel superior com cronômetro e resumo ao vivo
           Container(
@@ -480,20 +471,11 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                         ),
                       ],
                     ),
-                    IconButton.filled(
-                      onPressed: () => setState(() => _pausado = !_pausado),
-                      style: IconButton.styleFrom(
-                        backgroundColor: _pausado
-                            ? _moveriaLima
-                            : const Color(0xFF262D38),
-                        foregroundColor: _pausado
-                            ? _moveriaFundo
-                            : Colors.white,
-                      ),
-                      icon: Icon(
-                        _pausado
-                            ? Icons.play_arrow_rounded
-                            : Icons.pause_rounded,
+                    FButton.icon(
+                      variant: .primary,
+                      onPress: () => setState(() => _pausado = !_pausado),
+                      child: Icon(
+                        _pausado ? FLucideIcons.play : FLucideIcons.pause,
                       ),
                     ),
                   ],
@@ -538,14 +520,11 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _adicionarExercicio,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Adicionar exercicio'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: _moveriaLima,
-                  side: const BorderSide(color: _moveriaBorda),
-                ),
+              child: FButton(
+                variant: .outline,
+                onPress: _adicionarExercicio,
+                prefix: const Icon(FLucideIcons.plus),
+                child: const Text('Adicionar exercicio'),
               ),
             ),
           ),
@@ -595,7 +574,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.timer_rounded,
+                          FLucideIcons.timer,
                           color: _moveriaLima,
                           size: 20,
                         ),
@@ -636,20 +615,19 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        TextButton(
-                          onPressed: () => _ajustarDescanso(-15),
+                        FButton(
+                          variant: .ghost,
+                          onPress: () => _ajustarDescanso(-15),
                           child: const Text('-15s'),
                         ),
-                        TextButton(
-                          onPressed: () => _ajustarDescanso(15),
+                        FButton(
+                          variant: .ghost,
+                          onPress: () => _ajustarDescanso(15),
                           child: const Text('+15s'),
                         ),
-                        FilledButton(
-                          onPressed: () => _ajustarDescanso(-_descansoRestante),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF262D38),
-                            foregroundColor: Colors.white,
-                          ),
+                        FButton(
+                          variant: .primary,
+                          onPress: () => _ajustarDescanso(-_descansoRestante),
                           child: const Text('Pular'),
                         ),
                       ],
@@ -830,12 +808,13 @@ class _CardExercicioExecucao extends StatelessWidget {
                             },
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => onAlternarSerie(exercicio.series[i]),
-                          icon: Icon(
+                        FButton.icon(
+                          variant: .outline,
+                          onPress: () => onAlternarSerie(exercicio.series[i]),
+                          child: Icon(
                             exercicio.series[i].concluida
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
+                                ? FLucideIcons.circleCheck
+                                : FLucideIcons.circle,
                             color: exercicio.series[i].concluida
                                 ? _moveriaLima
                                 : _moveriaTextoSuave,
@@ -850,11 +829,11 @@ class _CardExercicioExecucao extends StatelessWidget {
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: onAdicionarSerie,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Adicionar série'),
-              style: TextButton.styleFrom(foregroundColor: _moveriaLima),
+            child: FButton(
+              variant: .ghost,
+              onPress: onAdicionarSerie,
+              prefix: const Icon(FLucideIcons.plus, size: 18),
+              child: const Text('Adicionar série'),
             ),
           ),
         ],

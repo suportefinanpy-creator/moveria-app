@@ -1,6 +1,10 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:xml/xml.dart';
@@ -9,11 +13,11 @@ import '../../data/moveria_store.dart';
 import 'corrida_registro_modelos.dart';
 import 'health_sync_service.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+const Color _corFundo = Color(0xFF0C1219);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 class PlataformaIntegracao {
   PlataformaIntegracao({
@@ -106,8 +110,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             ),
           );
         });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('${p.nome} desconectado.')));
+        showFToast(context: context, title: Text('${p.nome} desconectado.'));
       } catch (e) {
         if (!mounted) return;
         setState(() {
@@ -121,8 +124,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             ),
           );
         });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erro ao desconectar: $e')));
+        showFToast(context: context, title: Text('Erro ao desconectar: $e'));
       }
       return;
     }
@@ -156,11 +158,10 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             ),
           );
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Não foi possível acessar o serviço de saúde. Verifique as permissões.',
-            ),
+        showFToast(
+          context: context,
+          title: Text(
+            'Não foi possível acessar o serviço de saúde. Verifique as permissões.',
           ),
         );
         return;
@@ -192,12 +193,11 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
 
       widget.onDadosSincronizados?.call(resumo);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Sincronizado! ${resumo.distanciaTotalKm.toStringAsFixed(2)} km '
-            'em ${resumo.corridasEncontradas} corrida(s).',
-          ),
+      showFToast(
+        context: context,
+        title: Text(
+          'Sincronizado! ${resumo.distanciaTotalKm.toStringAsFixed(2)} km '
+          'em ${resumo.corridasEncontradas} corrida(s).',
         ),
       );
     } catch (e) {
@@ -213,8 +213,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
           ),
         );
       });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Erro ao sincronizar: $e')));
+      showFToast(context: context, title: Text('Erro ao sincronizar: $e'));
     } finally {
       if (mounted) {
         setState(() => _sincronizando = false);
@@ -232,8 +231,9 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
       final tamanhoArquivo = arquivo.lengthSync() ?? await arquivo.length();
       if (!mounted) return;
       if (tamanhoArquivo != null && tamanhoArquivo > 100 * 1024 * 1024) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('O arquivo excede o limite de 100 MB.')),
+        showFToast(
+          context: context,
+          title: Text('O arquivo excede o limite de 100 MB.'),
         );
         return;
       }
@@ -349,11 +349,10 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
           ),
         );
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Corrida GPX importada: ${sessao.distanciaTotalKm.toStringAsFixed(2)} km.',
-          ),
+      showFToast(
+        context: context,
+        title: Text(
+          'Corrida GPX importada: ${sessao.distanciaTotalKm.toStringAsFixed(2)} km.',
         ),
       );
     } catch (erro) {
@@ -369,8 +368,9 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
           ),
         );
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível importar o GPX: $erro')),
+      showFToast(
+        context: context,
+        title: Text('Não foi possível importar o GPX: $erro'),
       );
     }
   }
@@ -383,69 +383,33 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _corFundo,
-      appBar: AppBar(
-        backgroundColor: _corFundo,
-        title: const Text(
-          'Integrações e Saúde',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-        actions: [
-          if (_sincronizando)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: _corLima,
-                  ),
-                ),
-              ),
-            )
-          else
-            IconButton(
-              tooltip: 'Sincronizar agora',
-              onPressed: () => _sincronizarHealthConnect(),
-              icon: const Icon(Icons.sync_rounded, color: _corLima),
-            ),
-        ],
-      ),
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Ações rápidas
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: _sincronizando
+                child: FButton(
+                  variant: .primary,
+                  onPress: _sincronizando
                       ? null
                       : () => _sincronizarHealthConnect(),
-                  icon: const Icon(Icons.sync_rounded),
-                  label: Text(
+                  prefix: const Icon(FLucideIcons.refreshCw),
+                  child: Text(
                     _sincronizando ? 'Sincronizando...' : 'Sincronizar Health',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _corLima,
-                    foregroundColor: _corFundo,
-                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _importarArquivo,
-                  icon: const Icon(Icons.upload_file_rounded),
-                  label: const Text('Importar GPX'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: _corBorda),
-                  ),
+                child: FButton(
+                  variant: .outline,
+                  onPress: _importarArquivo,
+                  prefix: const Icon(FLucideIcons.fileUp),
+                  child: const Text('Importar GPX'),
                 ),
               ),
             ],
@@ -464,18 +428,13 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
                 spacing: 6,
                 children: [7, 30, 90].map((dias) {
                   final ativo = _diasBusca == dias;
-                  return ChoiceChip(
-                    label: Text(
+                  return FButton(
+                    variant: ativo ? .primary : .outline,
+                    size: .sm,
+                    onPress: () => setState(() => _diasBusca = dias),
+                    child: Text(
                       '$dias dias',
                       style: const TextStyle(fontSize: 11),
-                    ),
-                    selected: ativo,
-                    onSelected: (_) => setState(() => _diasBusca = dias),
-                    selectedColor: _corLima,
-                    backgroundColor: _corCard,
-                    labelStyle: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: ativo ? _corFundo : Colors.white,
                     ),
                   );
                 }).toList(),
@@ -489,7 +448,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF19221D),
+                color: const Color(0xFF142724),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _corLima.withValues(alpha: 0.4)),
               ),
@@ -535,25 +494,21 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
             const SizedBox(height: 12),
           ],
 
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text(
+          FSwitch(
+            label: const Text(
               'Sincronização automática',
               style: TextStyle(color: Colors.white),
             ),
             value: _syncAutomatica,
-            onChanged: (v) => setState(() => _syncAutomatica = v),
+            onChange: (v) => setState(() => _syncAutomatica = v),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text(
+          FSwitch(
+            label: const Text(
               'Identificar atividades duplicadas',
               style: TextStyle(color: Colors.white),
             ),
             value: _ignorarDuplicatas,
-            onChanged: (v) => setState(() => _ignorarDuplicatas = v),
+            onChange: (v) => setState(() => _ignorarDuplicatas = v),
           ),
           const SizedBox(height: 14),
 
@@ -571,7 +526,7 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
                       : _corBorda,
                 ),
               ),
-              child: ListTile(
+              child: MoveriaActionTile(
                 title: Row(
                   children: [
                     Expanded(
@@ -608,8 +563,9 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
                   p.observacao,
                   style: const TextStyle(color: _corTextoSuave, fontSize: 11),
                 ),
-                trailing: TextButton(
-                  onPressed: () => _alternarConexao(p),
+                trailing: FButton(
+                  variant: .destructive,
+                  onPress: () => _alternarConexao(p),
                   child: Text(
                     p.conectada ? 'Desconectar' : 'Conectar',
                     style: TextStyle(
@@ -625,18 +581,13 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
           const _Titulo('Permissões de dados sincronizados'),
           const SizedBox(height: 6),
           ..._dadosSincronizados.keys.map(
-            (chave) => CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              activeColor: _corLima,
-              checkColor: _corFundo,
-              title: Text(
+            (chave) => FCheckbox(
+              label: Text(
                 chave,
                 style: const TextStyle(color: Colors.white, fontSize: 13),
               ),
-              value: _dadosSincronizados[chave],
-              onChanged: (v) =>
-                  setState(() => _dadosSincronizados[chave] = v ?? false),
+              value: _dadosSincronizados[chave] ?? false,
+              onChange: (v) => setState(() => _dadosSincronizados[chave] = v),
             ),
           ),
 

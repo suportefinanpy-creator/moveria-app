@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 enum _CategoriaCalc { basicas, provas, fisiologia }
 
@@ -123,16 +123,9 @@ class _CorridaCalculadorasPageState extends State<CorridaCalculadorasPage> {
     final pace2Metade = paceCalc * 0.98; // e 2% mais rápido no fim
     final recuperacaoIntervaloMin = (paceCalc * 0.5).clamp(0.5, 5.0);
 
-    return Scaffold(
-      backgroundColor: _corFundo,
-      appBar: AppBar(
-        backgroundColor: _corFundo,
-        title: const Text(
-          'Calculadoras de Corrida',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-      ),
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Abas de categoria
@@ -311,39 +304,19 @@ class _CorridaCalculadorasPageState extends State<CorridaCalculadorasPage> {
 
   Widget _chipCat(String label, _CategoriaCalc cat) {
     final ativo = _categoria == cat;
-    return ChoiceChip(
-      label: Text(label, style: const TextStyle(fontSize: 12)),
-      selected: ativo,
-      onSelected: (_) => setState(() => _categoria = cat),
-      selectedColor: _corLima,
-      backgroundColor: _corCard,
-      labelStyle: TextStyle(
-        fontWeight: FontWeight.w700,
-        color: ativo ? _corFundo : Colors.white,
-      ),
+    return FButton(
+      variant: ativo ? .primary : .outline,
+      size: .sm,
+      onPress: () => setState(() => _categoria = cat),
+      child: Text(label, style: const TextStyle(fontSize: 12)),
     );
   }
 
   Widget _campo(String label, TextEditingController ctrl) {
-    return TextField(
-      controller: ctrl,
+    return FTextField(
+      control: .managed(controller: ctrl, onChange: (_) => setState(() {})),
+      label: Text(label),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (_) => setState(() {}),
-      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: _corTextoSuave, fontSize: 12),
-        filled: true,
-        fillColor: _corFundo,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: _corBorda),
-        ),
-      ),
     );
   }
 

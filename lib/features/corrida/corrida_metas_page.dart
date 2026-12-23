@@ -1,10 +1,14 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
+const Color _corFundo = Color(0xFF0C1219);
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 class MetaCorridaItem {
   MetaCorridaItem({
@@ -51,52 +55,60 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
   ];
 
   Future<void> _editarMeta(MetaCorridaItem meta) async {
-    final alvoCtrl = TextEditingController(text: meta.alvo == 0 ? '' : meta.alvo.toString());
-    final atualCtrl = TextEditingController(text: meta.atual == 0 ? '' : meta.atual.toString());
+    final alvoCtrl = TextEditingController(
+      text: meta.alvo == 0 ? '' : meta.alvo.toString(),
+    );
+    final atualCtrl = TextEditingController(
+      text: meta.atual == 0 ? '' : meta.atual.toString(),
+    );
 
-    await showDialog<void>(
+    await showFDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _corCard,
+      builder: (ctx, style, animation) => MoveriaDialog(
         title: Text(
           meta.titulo,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: alvoCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                labelText: 'Meta (${meta.unidade})',
-                labelStyle: const TextStyle(color: _corTextoSuave, fontSize: 12),
+            FTextField(
+              control: .managed(controller: alvoCtrl),
+              label: Text('Meta (${meta.unidade})'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: atualCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                labelText: 'Progresso atual (${meta.unidade})',
-                labelStyle: const TextStyle(color: _corTextoSuave, fontSize: 12),
+            FTextField(
+              control: .managed(controller: atualCtrl),
+              label: Text('Progresso atual (${meta.unidade})'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () {
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FButton(
+            variant: .primary,
+            onPress: () {
               setState(() {
-                meta.alvo = double.tryParse(alvoCtrl.text.replaceAll(',', '.')) ?? 0;
-                meta.atual = double.tryParse(atualCtrl.text.replaceAll(',', '.')) ?? 0;
+                meta.alvo =
+                    double.tryParse(alvoCtrl.text.replaceAll(',', '.')) ?? 0;
+                meta.atual =
+                    double.tryParse(atualCtrl.text.replaceAll(',', '.')) ?? 0;
               });
               Navigator.pop(ctx);
             },
-            style: FilledButton.styleFrom(backgroundColor: _corLima, foregroundColor: _corFundo),
             child: const Text('Salvar'),
           ),
         ],
@@ -108,16 +120,9 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
   Widget build(BuildContext context) {
     final concluidas = _metas.where((m) => m.concluida).toList();
 
-    return Scaffold(
-      backgroundColor: _corFundo,
-      appBar: AppBar(
-        backgroundColor: _corFundo,
-        title: const Text(
-          'Metas e Medalhas',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-      ),
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Medalhas e conquistas
@@ -130,7 +135,11 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.military_tech_rounded, color: Colors.amberAccent, size: 28),
+                const Icon(
+                  FLucideIcons.medal,
+                  color: Colors.amberAccent,
+                  size: 28,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -156,11 +165,13 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
                 color: _corCard,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: m.concluida ? _corLima.withValues(alpha: 0.6) : _corBorda,
+                  color: m.concluida
+                      ? _corLima.withValues(alpha: 0.6)
+                      : _corBorda,
                 ),
               ),
-              child: InkWell(
-                onTap: () => _editarMeta(m),
+              child: FTappable(
+                onPress: () => _editarMeta(m),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -178,7 +189,9 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
                         Text(
                           '${(m.percentual * 100).round()}%',
                           style: TextStyle(
-                            color: m.concluida ? _corLima : Colors.lightBlueAccent,
+                            color: m.concluida
+                                ? _corLima
+                                : Colors.lightBlueAccent,
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
                           ),
@@ -190,7 +203,10 @@ class _CorridaMetasPageState extends State<CorridaMetasPage> {
                       m.alvo <= 0
                           ? 'Toque para definir sua meta'
                           : '${m.atual} / ${m.alvo} ${m.unidade}',
-                      style: const TextStyle(color: _corTextoSuave, fontSize: 12),
+                      style: const TextStyle(
+                        color: _corTextoSuave,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ClipRRect(

@@ -1,4 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+
+import '../../theme/moveria_design.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/moveria_store.dart';
 import 'detalhe_treino_sheet.dart';
@@ -7,11 +11,11 @@ import 'ficha_treino_modelos.dart';
 import 'montar_treino_page.dart';
 import 'treinos_modelos.dart';
 
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaCardDestaque = Color(0xFF19221D);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaCardDestaque = Color(0xFF142724);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 enum _TipoDestaque { emAndamento, agendado, ultimo }
 
@@ -249,8 +253,7 @@ class _TreinosPageState extends State<TreinosPage> {
   }
 
   void _avisoAcao(String mensagem) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(mensagem)));
+    showFToast(context: context, title: Text(mensagem));
   }
 
   Future<void> _abrirExecucaoTreino({
@@ -350,10 +353,9 @@ class _TreinosPageState extends State<TreinosPage> {
 
   Future<void> _confirmarExclusaoFicha(int index) async {
     final ficha = _fichas[index];
-    final confirmar = await showDialog<bool>(
+    final confirmar = await showFDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: _moveriaCard,
+      builder: (dialogContext, style, animation) => MoveriaDialog(
         title: const Text(
           'Excluir ficha?',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -363,16 +365,14 @@ class _TreinosPageState extends State<TreinosPage> {
           style: const TextStyle(color: _moveriaTextoSuave),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-            ),
+          FButton(
+            variant: .destructive,
+            onPress: () => Navigator.pop(dialogContext, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -398,13 +398,11 @@ class _TreinosPageState extends State<TreinosPage> {
     final grupoCtrl = TextEditingController(text: treino.grupoMuscular);
     final duracaoCtrl = TextEditingController(text: '${treino.duracaoMinutos}');
 
-    final atualizado = await showModalBottomSheet<RegistroTreino>(
+    final atualizado = await showFSheet<RegistroTreino>(
       context: context,
-      backgroundColor: _moveriaCard,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      side: .btt,
+      mainAxisMaxRatio: null,
+      useSafeArea: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -425,56 +423,27 @@ class _TreinosPageState extends State<TreinosPage> {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: nomeCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Nome do treino',
-                labelStyle: TextStyle(color: _moveriaTextoSuave),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaBorda),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaLima),
-                ),
-              ),
+            FTextField(
+              control: .managed(controller: nomeCtrl),
+              label: Text('Nome do treino'),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: grupoCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Grupo muscular',
-                labelStyle: TextStyle(color: _moveriaTextoSuave),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaBorda),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaLima),
-                ),
-              ),
+            FTextField(
+              control: .managed(controller: grupoCtrl),
+              label: Text('Grupo muscular'),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: duracaoCtrl,
+            FTextField(
+              control: .managed(controller: duracaoCtrl),
+              label: Text('Duração (min)'),
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Duração (min)',
-                labelStyle: TextStyle(color: _moveriaTextoSuave),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaBorda),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: _moveriaLima),
-                ),
-              ),
             ),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
+              child: FButton(
+                variant: .primary,
+                onPress: () {
                   final novoNome = nomeCtrl.text.trim();
                   final novoGrupo = grupoCtrl.text.trim();
                   final novaDuracao =
@@ -498,12 +467,6 @@ class _TreinosPageState extends State<TreinosPage> {
                     ),
                   );
                 },
-                style: FilledButton.styleFrom(
-                  backgroundColor: _moveriaLima,
-                  foregroundColor: const Color(0xFF0B1016),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
                 child: const Text('Salvar alterações'),
               ),
             ),
@@ -544,10 +507,9 @@ class _TreinosPageState extends State<TreinosPage> {
     _TipoDestaque tipo,
     RegistroTreino treino,
   ) async {
-    final confirmar = await showDialog<bool>(
+    final confirmar = await showFDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: _moveriaCard,
+      builder: (dialogContext, style, animation) => MoveriaDialog(
         title: const Text(
           'Excluir treino?',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -557,16 +519,14 @@ class _TreinosPageState extends State<TreinosPage> {
           style: const TextStyle(color: _moveriaTextoSuave),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-            ),
+          FButton(
+            variant: .destructive,
+            onPress: () => Navigator.pop(dialogContext, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -598,10 +558,9 @@ class _TreinosPageState extends State<TreinosPage> {
   }
 
   Future<void> _confirmarExclusao(RegistroTreino treino) async {
-    final confirmar = await showDialog<bool>(
+    final confirmar = await showFDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: _moveriaCard,
+      builder: (dialogContext, style, animation) => MoveriaDialog(
         title: const Text(
           'Excluir treino?',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
@@ -612,16 +571,14 @@ class _TreinosPageState extends State<TreinosPage> {
           style: const TextStyle(color: _moveriaTextoSuave),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-            ),
+          FButton(
+            variant: .destructive,
+            onPress: () => Navigator.pop(dialogContext, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -677,8 +634,9 @@ class _TreinosPageState extends State<TreinosPage> {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed:
+              child: FButton(
+                variant: .primary,
+                onPress:
                     widget.onIniciarTreino ??
                     () => _abrirExecucaoTreino(
                       nomeTreino:
@@ -686,29 +644,17 @@ class _TreinosPageState extends State<TreinosPage> {
                       grupoMuscular:
                           _proximoTreino?.grupoMuscular ?? 'Superior',
                     ),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Iniciar treino'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _moveriaLima,
-                  foregroundColor: const Color(0xFF0B1016),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+                prefix: const Icon(FLucideIcons.play),
+                child: const Text('Iniciar treino'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed:
-                    widget.onRegistrarManual ?? () => _abrirMontarTreino(),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Montar treino'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: _moveriaBorda),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+              child: FButton(
+                variant: .outline,
+                onPress: widget.onRegistrarManual ?? () => _abrirMontarTreino(),
+                prefix: const Icon(FLucideIcons.plus),
+                child: const Text('Montar treino'),
               ),
             ),
           ],
@@ -733,7 +679,7 @@ class _TreinosPageState extends State<TreinosPage> {
             subtitulo:
                 '${_emAndamento!.duracaoMinutos} min decorridos · '
                 '${_emAndamento!.volumeKg.round()} kg',
-            icone: Icons.bolt_rounded,
+            icone: FLucideIcons.zap,
             corDestaque: _moveriaLima,
             fundoDestaque: true,
             onTap: () => _abrirExecucaoTreino(
@@ -758,7 +704,7 @@ class _TreinosPageState extends State<TreinosPage> {
             subtitulo:
                 '${_formatarData(_proximoTreino!.dataHora)} · '
                 '${_proximoTreino!.duracaoMinutos} min previstos',
-            icone: Icons.event_rounded,
+            icone: FLucideIcons.calendarDays,
             corDestaque: Colors.lightBlueAccent,
             onEditar: () =>
                 _editarDestaque(_TipoDestaque.agendado, _proximoTreino!),
@@ -779,7 +725,7 @@ class _TreinosPageState extends State<TreinosPage> {
                 '${_formatarData(_ultimoTreino!.dataHora)} · '
                 '${_ultimoTreino!.duracaoMinutos} min · '
                 '${_ultimoTreino!.volumeKg.round()} kg',
-            icone: Icons.check_circle_rounded,
+            icone: FLucideIcons.circleCheck,
             corDestaque: _moveriaLima,
             onTap: () => mostrarDetalheTreino(context, treino: _ultimoTreino!),
             onEditar: () =>
@@ -806,7 +752,7 @@ class _TreinosPageState extends State<TreinosPage> {
                     '${_fichas[i].exercicios.length} exercícios · '
                     '${_fichas[i].totalSeries} séries · '
                     '${_fichas[i].duracaoEstimadaMin} min',
-                icone: Icons.list_alt_rounded,
+                icone: FLucideIcons.list,
                 corDestaque: _moveriaLima,
                 onTap: () => _abrirExecucaoTreino(
                   nomeTreino: _fichas[i].nome,
@@ -841,7 +787,7 @@ class _TreinosPageState extends State<TreinosPage> {
             _CardMetrica(
               titulo: 'Programados (sem.)',
               valor: '${dados.programadosSemana}',
-              icone: Icons.calendar_month_rounded,
+              icone: FLucideIcons.calendarDays,
               cor: Colors.lightBlueAccent,
             ),
             _CardMetrica(
@@ -849,7 +795,7 @@ class _TreinosPageState extends State<TreinosPage> {
               valor: dados.frequenciaSemanal == 0
                   ? '--'
                   : '${dados.tempoMedioMinutos} min',
-              icone: Icons.timer_outlined,
+              icone: FLucideIcons.timer,
               cor: Colors.purpleAccent,
             ),
             _CardMetrica(
@@ -857,7 +803,7 @@ class _TreinosPageState extends State<TreinosPage> {
               valor: dados.intensidadeMedia <= 0
                   ? '--'
                   : '${dados.intensidadeMedia.toStringAsFixed(1).replaceAll('.', ',')} / 10',
-              icone: Icons.speed_rounded,
+              icone: FLucideIcons.gauge,
               cor: Colors.orangeAccent,
             ),
             _CardMetrica(
@@ -865,7 +811,7 @@ class _TreinosPageState extends State<TreinosPage> {
               valor: dados.frequenciaSemanal == 0
                   ? '--'
                   : '${dados.volumeSemanalKg.round()} kg',
-              icone: Icons.bar_chart_rounded,
+              icone: FLucideIcons.chartColumn,
               cor: _moveriaLima,
             ),
           ],
@@ -888,7 +834,7 @@ class _TreinosPageState extends State<TreinosPage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.repeat_rounded, size: 20, color: _moveriaLima),
+              const Icon(FLucideIcons.repeat, size: 20, color: _moveriaLima),
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
@@ -976,9 +922,8 @@ class _TreinosPageState extends State<TreinosPage> {
               child: Material(
                 color: _moveriaCard,
                 borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => mostrarDetalheTreino(context, treino: treino),
+                child: FTappable(
+                  onPress: () => mostrarDetalheTreino(context, treino: treino),
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
                     decoration: BoxDecoration(
@@ -994,7 +939,7 @@ class _TreinosPageState extends State<TreinosPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
-                            Icons.fitness_center_rounded,
+                            FLucideIcons.dumbbell,
                             color: cor,
                             size: 20,
                           ),
@@ -1046,7 +991,7 @@ class _TreinosPageState extends State<TreinosPage> {
                         PopupMenuButton<String>(
                           tooltip: 'Opções',
                           icon: const Icon(
-                            Icons.more_vert_rounded,
+                            FLucideIcons.ellipsis,
                             color: _moveriaTextoSuave,
                             size: 20,
                           ),
@@ -1064,7 +1009,7 @@ class _TreinosPageState extends State<TreinosPage> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.visibility_outlined,
+                                    FLucideIcons.eye,
                                     color: Colors.white,
                                     size: 20,
                                   ),
@@ -1081,7 +1026,7 @@ class _TreinosPageState extends State<TreinosPage> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.delete_outline_rounded,
+                                    FLucideIcons.circleHelp,
                                     color: Colors.redAccent,
                                     size: 20,
                                   ),
@@ -1150,7 +1095,7 @@ class _CardAlertaFadiga extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
-            Icons.warning_amber_rounded,
+            FLucideIcons.triangleAlert,
             color: Colors.orangeAccent,
             size: 22,
           ),
@@ -1208,7 +1153,7 @@ class _CardSeriesSemana extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.layers_rounded, size: 18, color: _moveriaLima),
+              const Icon(FLucideIcons.layers, size: 18, color: _moveriaLima),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -1313,14 +1258,14 @@ class _CardEquilibrioMuscular extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B1016),
+                color: const Color(0xFF0C1219),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: _moveriaBorda),
               ),
               child: Row(
                 children: [
                   const Icon(
-                    Icons.lightbulb_outline_rounded,
+                    FLucideIcons.lightbulb,
                     size: 16,
                     color: Colors.amberAccent,
                   ),
@@ -1382,7 +1327,7 @@ class _CardRecordesPessoais extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
-                          Icons.emoji_events_rounded,
+                          FLucideIcons.trophy,
                           size: 18,
                           color: Colors.amberAccent,
                         ),
@@ -1460,9 +1405,8 @@ class _CardDestaqueTreino extends StatelessWidget {
     return Material(
       color: fundoDestaque ? _moveriaCardDestaque : _moveriaCard,
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+      child: FTappable(
+        onPress: onTap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 16, 6, 16),
           decoration: BoxDecoration(
@@ -1521,7 +1465,7 @@ class _CardDestaqueTreino extends StatelessWidget {
                 PopupMenuButton<String>(
                   tooltip: 'Opções',
                   icon: const Icon(
-                    Icons.more_vert_rounded,
+                    FLucideIcons.ellipsis,
                     color: _moveriaTextoSuave,
                     size: 20,
                   ),
@@ -1540,7 +1484,7 @@ class _CardDestaqueTreino extends StatelessWidget {
                         child: Row(
                           children: [
                             Icon(
-                              Icons.edit_outlined,
+                              FLucideIcons.pencil,
                               color: Colors.white,
                               size: 20,
                             ),
@@ -1558,7 +1502,7 @@ class _CardDestaqueTreino extends StatelessWidget {
                         child: Row(
                           children: [
                             Icon(
-                              Icons.delete_outline_rounded,
+                              FLucideIcons.circleHelp,
                               color: Colors.redAccent,
                               size: 20,
                             ),
@@ -1621,11 +1565,11 @@ class _CalendarioSemanal extends StatelessWidget {
                   ),
                   child: Icon(
                     i < diasAtivos.length && diasAtivos[i]
-                        ? Icons.check_rounded
-                        : Icons.remove_rounded,
+                        ? FLucideIcons.check
+                        : FLucideIcons.minus,
                     size: 16,
                     color: i < diasAtivos.length && diasAtivos[i]
-                        ? const Color(0xFF0B1016)
+                        ? const Color(0xFF0C1219)
                         : _moveriaTextoSuave,
                   ),
                 ),
@@ -1737,4 +1681,3 @@ class _MiniStatus extends StatelessWidget {
     );
   }
 }
-

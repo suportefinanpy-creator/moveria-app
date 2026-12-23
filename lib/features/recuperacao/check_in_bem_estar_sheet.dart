@@ -1,20 +1,23 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+
+import '../../theme/moveria_design.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import 'recuperacao_modelos.dart';
 
-const Color _moveriaFundo = Color(0xFF0B1016);
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaFundo = Color(0xFF0C1219);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 Future<RegistroBemEstar?> abrirCheckInBemEstar(BuildContext context) {
-  return showModalBottomSheet<RegistroBemEstar>(
+  return showFSheet<RegistroBemEstar>(
     context: context,
-    backgroundColor: _moveriaCard,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    side: .btt,
+    mainAxisMaxRatio: null,
+    useSafeArea: true,
     builder: (_) => const _CheckInBemEstarSheet(),
   );
 }
@@ -95,13 +98,11 @@ class _CheckInBemEstarSheetState extends State<_CheckInBemEstarSheet> {
             ),
           ],
         ),
-        Slider(
+        MoveriaSlider(
           value: valor.toDouble(),
           min: 1,
           max: 5,
           divisions: 4,
-          activeColor: corAtiva,
-          inactiveColor: _moveriaBorda,
           onChanged: (v) => onChanged(v.round()),
         ),
       ],
@@ -170,13 +171,11 @@ class _CheckInBemEstarSheetState extends State<_CheckInBemEstarSheet> {
                 ),
               ],
             ),
-            Slider(
+            MoveriaSlider(
               value: _horasDormidas,
               min: 2,
               max: 12,
               divisions: 20,
-              activeColor: Colors.lightBlueAccent,
-              inactiveColor: _moveriaBorda,
               onChanged: (v) => setState(() => _horasDormidas = v),
             ),
 
@@ -220,90 +219,34 @@ class _CheckInBemEstarSheetState extends State<_CheckInBemEstarSheet> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _fcCtrl,
+                  child: FTextField(
+                    control: .managed(controller: _fcCtrl),
+                    label: Text('FC repouso (bpm)'),
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      labelText: 'FC repouso (bpm)',
-                      labelStyle: const TextStyle(
-                        color: _moveriaTextoSuave,
-                        fontSize: 12,
-                      ),
-                      filled: true,
-                      fillColor: _moveriaFundo,
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: _moveriaBorda),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: _moveriaLima),
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: TextField(
-                    controller: _hrvCtrl,
+                  child: FTextField(
+                    control: .managed(controller: _hrvCtrl),
+                    label: Text('HRV (ms)'),
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      labelText: 'HRV (ms)',
-                      labelStyle: const TextStyle(
-                        color: _moveriaTextoSuave,
-                        fontSize: 12,
-                      ),
-                      filled: true,
-                      fillColor: _moveriaFundo,
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: _moveriaBorda),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: _moveriaLima),
-                      ),
-                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: _obsCtrl,
+            FTextField(
+              control: .managed(controller: _obsCtrl),
+              label: Text('Observações (opcional)'),
               maxLines: 2,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                labelText: 'Observações (opcional)',
-                labelStyle: const TextStyle(
-                  color: _moveriaTextoSuave,
-                  fontSize: 12,
-                ),
-                filled: true,
-                fillColor: _moveriaFundo,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: _moveriaBorda),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: _moveriaLima),
-                ),
-              ),
             ),
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                onPressed: _salvar,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _moveriaLima,
-                  foregroundColor: _moveriaFundo,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+              child: FButton(
+                variant: .primary,
+                onPress: _salvar,
                 child: const Text('Salvar check-in'),
               ),
             ),

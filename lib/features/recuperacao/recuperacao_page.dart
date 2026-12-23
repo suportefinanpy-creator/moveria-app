@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
 import '../../data/moveria_store.dart';
 import 'check_in_bem_estar_sheet.dart';
 import 'recuperacao_modelos.dart';
 
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 class RecuperacaoPage extends StatefulWidget {
   const RecuperacaoPage({super.key, this.resumo});
@@ -62,10 +66,9 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
       });
     } catch (erro) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Não foi possível carregar os dados locais: $erro'),
-          ),
+        showFToast(
+          context: context,
+          title: Text('Não foi possível carregar os dados locais: $erro'),
         );
       }
     }
@@ -96,8 +99,9 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
         await MoveriaStore.instance.salvarCheckIn(novo);
       } catch (erro) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Check-in não foi salvo no aparelho: $erro')),
+        showFToast(
+          context: context,
+          title: Text('Check-in não foi salvo no aparelho: $erro'),
         );
         return;
       }
@@ -106,11 +110,10 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
         _historico.removeWhere((item) => item.id == novo.id);
         _historico.insert(0, novo);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Check-in salvo! Score de recuperação: ${novo.scoreRecuperacao}%',
-          ),
+      showFToast(
+        context: context,
+        title: Text(
+          'Check-in salvo! Score de recuperação: ${novo.scoreRecuperacao}%',
         ),
       );
     }
@@ -125,8 +128,9 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
       );
     } catch (erro) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Dia de descanso não foi salvo: $erro')),
+        showFToast(
+          context: context,
+          title: Text('Dia de descanso não foi salvo: $erro'),
         );
       }
       return;
@@ -136,26 +140,27 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
       _diasConsecutivos = 0;
       _descansosSemana += 1;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Dia de descanso registrado! Sequência zerada.'),
-      ),
+    showFToast(
+      context: context,
+      title: Text('Dia de descanso registrado! Sequência zerada.'),
     );
   }
 
   Future<void> _excluirCheckIn(RegistroBemEstar item) async {
-    final confirmar = await showDialog<bool>(
+    final confirmar = await showFDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext, style, animation) => MoveriaDialog(
         title: const Text('Excluir check-in?'),
         content: const Text('O registro será removido deste aparelho.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+          FButton(
+            variant: .primary,
+            onPress: () => Navigator.pop(dialogContext, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -168,12 +173,12 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
       setState(
         () => _historico.removeWhere((registro) => registro.id == item.id),
       );
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Check-in excluído.')));
+      showFToast(context: context, title: Text('Check-in excluído.'));
     } catch (erro) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Não foi possível excluir o check-in: $erro')),
+        showFToast(
+          context: context,
+          title: Text('Não foi possível excluir o check-in: $erro'),
         );
       }
     }
@@ -205,30 +210,20 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: _fazerCheckIn,
-                icon: const Icon(Icons.assignment_turned_in_rounded),
-                label: const Text('Check-in diário'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _moveriaLima,
-                  foregroundColor: const Color(0xFF0B1016),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+              child: FButton(
+                variant: .primary,
+                onPress: _fazerCheckIn,
+                prefix: const Icon(FLucideIcons.clipboardCheck),
+                child: const Text('Check-in diário'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _registrarDescanso,
-                icon: const Icon(Icons.bedtime_rounded),
-                label: const Text('Registrar descanso'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: _moveriaBorda),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+              child: FButton(
+                variant: .outline,
+                onPress: _registrarDescanso,
+                prefix: const Icon(FLucideIcons.moon),
+                child: const Text('Registrar descanso'),
               ),
             ),
           ],
@@ -252,7 +247,7 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(
-                    Icons.warning_amber_rounded,
+                    FLucideIcons.triangleAlert,
                     color: Colors.redAccent,
                     size: 20,
                   ),
@@ -364,50 +359,50 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
               _CardIndicador(
                 titulo: 'Qualidade do sono',
                 valor: '${hoje.qualidadeSono} / 5',
-                icone: Icons.bedtime_rounded,
+                icone: FLucideIcons.moon,
                 cor: Colors.lightBlueAccent,
               ),
               _CardIndicador(
                 titulo: 'Horas dormidas',
                 valor: '${hoje.horasDormidas.toStringAsFixed(1)} h',
-                icone: Icons.schedule_rounded,
+                icone: FLucideIcons.clock,
                 cor: Colors.lightBlueAccent,
               ),
               _CardIndicador(
                 titulo: 'Fadiga',
                 valor: '${hoje.nivelFadiga} / 5',
-                icone: Icons.battery_alert_rounded,
+                icone: FLucideIcons.batteryWarning,
                 cor: Colors.orangeAccent,
               ),
               _CardIndicador(
                 titulo: 'Estresse',
                 valor: '${hoje.nivelEstresse} / 5',
-                icone: Icons.psychology_rounded,
+                icone: FLucideIcons.brain,
                 cor: Colors.orangeAccent,
               ),
               _CardIndicador(
                 titulo: 'Disposição física',
                 valor: '${hoje.disposicaoFisica} / 5',
-                icone: Icons.bolt_rounded,
+                icone: FLucideIcons.zap,
                 cor: _moveriaLima,
               ),
               _CardIndicador(
                 titulo: 'Recup. muscular',
                 valor: '${hoje.recuperacaoMuscular} / 5',
-                icone: Icons.fitness_center_rounded,
+                icone: FLucideIcons.dumbbell,
                 cor: _moveriaLima,
               ),
               _CardIndicador(
                 titulo: 'Dor muscular',
                 valor: '${hoje.dorMuscular} / 5',
-                icone: Icons.healing_rounded,
+                icone: FLucideIcons.bandage,
                 cor: Colors.redAccent,
               ),
               _CardIndicador(
                 titulo: 'FC repouso / HRV',
                 valor:
                     '${hoje.fcRepousoBpm ?? "--"} bpm · ${hoje.hrvMs ?? "--"} ms',
-                icone: Icons.favorite_rounded,
+                icone: FLucideIcons.heart,
                 cor: Colors.pinkAccent,
               ),
             ],
@@ -422,7 +417,7 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
               child: _CardIndicador(
                 titulo: 'Dias seguidos treinando',
                 valor: '$_diasConsecutivos dias',
-                icone: Icons.local_fire_department_rounded,
+                icone: FLucideIcons.flame,
                 cor: Colors.orangeAccent,
               ),
             ),
@@ -431,7 +426,7 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
               child: _CardIndicador(
                 titulo: 'Descansos na semana',
                 valor: '$_descansosSemana dia(s)',
-                icone: Icons.self_improvement_rounded,
+                icone: FLucideIcons.activity,
                 cor: Colors.tealAccent,
               ),
             ),
@@ -499,10 +494,11 @@ class _RecuperacaoPageState extends State<RecuperacaoPage> {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Excluir check-in',
-                  onPressed: () => _excluirCheckIn(item),
-                  icon: const Icon(Icons.delete_outline),
+                FButton.icon(
+                  variant: .outline,
+                  onPress: () => _excluirCheckIn(item),
+                  semanticsTooltip: 'Excluir check-in',
+                  child: const Icon(FLucideIcons.trash2),
                 ),
               ],
             ),

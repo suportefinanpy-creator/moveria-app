@@ -1,12 +1,16 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+
+import '../../theme/moveria_design.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import 'ficha_treino_modelos.dart';
 
-const Color _moveriaFundo = Color(0xFF0B1016);
-const Color _moveriaCard = Color(0xFF151C25);
-const Color _moveriaBorda = Color(0xFF293440);
-const Color _moveriaTextoSuave = Color(0xFFA5B0BC);
-const Color _moveriaLima = Color(0xFFC5E878);
+const Color _moveriaFundo = Color(0xFF0C1219);
+const Color _moveriaCard = Color(0xFF151E28);
+const Color _moveriaBorda = Color(0xFF2B3946);
+const Color _moveriaTextoSuave = Color(0xFFA0ADB9);
+const Color _moveriaLima = Color(0xFF70D8CB);
 
 class MontarTreinoPage extends StatefulWidget {
   const MontarTreinoPage({super.key, this.fichaInicial});
@@ -113,8 +117,9 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
   void _salvarFicha() {
     final nome = _nomeCtrl.text.trim();
     if (nome.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe um nome para o treino.')),
+      showFToast(
+        context: context,
+        title: Text('Informe um nome para o treino.'),
       );
       return;
     }
@@ -166,28 +171,29 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: _moveriaFundo,
-      appBar: AppBar(
-        backgroundColor: _moveriaFundo,
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: Text(
           widget.fichaInicial == null ? 'Montar treino' : 'Editar treino',
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
-        actions: [
-          TextButton(
-            onPressed: _salvarFicha,
-            child: const Text(
-              'Salvar',
-              style: TextStyle(
-                color: _moveriaLima,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        prefixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.arrowLeft),
+            semanticsLabel: 'Voltar',
+            onPress: Navigator.of(context).maybePop,
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.check),
+            semanticsTooltip: 'Salvar / finalizar',
+            onPress: _salvarFicha,
           ),
         ],
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Dados gerais do treino
@@ -203,40 +209,30 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextField(
-                  controller: _nomeCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: _decoracaoCampo(
-                    'Nome da ficha (ex.: Treino A — Peito)',
-                  ),
-                ),
+                FTextField(control: .managed(controller: _nomeCtrl)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       flex: 2,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _grupoPrincipal,
-                        dropdownColor: _moveriaCard,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _decoracaoCampo('Foco principal'),
-                        items: _grupos
-                            .map(
-                              (g) => DropdownMenuItem(value: g, child: Text(g)),
-                            )
+                      child: FSelect<String>.rich(
+                        format: (value) => value.toString(),
+                        control: .lifted(
+                          value: _grupoPrincipal,
+                          onChange: (v) {
+                            if (v != null) setState(() => _grupoPrincipal = v);
+                          },
+                        ),
+                        children: _grupos
+                            .map((g) => FSelectItem(value: g, title: Text(g)))
                             .toList(),
-                        onChanged: (v) {
-                          if (v != null) setState(() => _grupoPrincipal = v);
-                        },
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
-                        controller: _duracaoCtrl,
+                      child: FTextField(
+                        control: .managed(controller: _duracaoCtrl),
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _decoracaoCampo('Minutos'),
                       ),
                     ),
                   ],
@@ -252,18 +248,13 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
                   runSpacing: 8,
                   children: [
                     for (var i = 0; i < 7; i++)
-                      ChoiceChip(
-                        label: Text(_rotulosDias[i]),
-                        selected: _diasSelecionados.contains(i),
-                        onSelected: (_) => _alternarDia(i),
-                        selectedColor: _moveriaLima,
-                        backgroundColor: _moveriaFundo,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: _diasSelecionados.contains(i)
-                              ? _moveriaFundo
-                              : Colors.white,
-                        ),
+                      FButton(
+                        variant: _diasSelecionados.contains(i)
+                            ? .primary
+                            : .outline,
+                        size: .sm,
+                        onPress: () => _alternarDia(i),
+                        child: Text(_rotulosDias[i]),
                       ),
                   ],
                 ),
@@ -285,20 +276,16 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
                     ),
                   ],
                 ),
-                Slider(
+                MoveriaSlider(
                   value: _intensidadeAlvo,
                   min: 1,
                   max: 10,
                   divisions: 18,
-                  activeColor: _moveriaLima,
-                  inactiveColor: _moveriaBorda,
                   onChanged: (v) => setState(() => _intensidadeAlvo = v),
                 ),
-                TextField(
-                  controller: _observacoesCtrl,
+                FTextField(
+                  control: .managed(controller: _observacoesCtrl),
                   maxLines: 2,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: _decoracaoCampo('Observações gerais do treino'),
                 ),
               ],
             ),
@@ -310,22 +297,11 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _SecaoLabel('EXERCÍCIOS (${_exercicios.length})'),
-              FilledButton.icon(
-                onPressed: () => _abrirModalExercicio(),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Adicionar'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _moveriaLima,
-                  foregroundColor: _moveriaFundo,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
-                ),
+              FButton(
+                variant: .primary,
+                onPress: () => _abrirModalExercicio(),
+                prefix: const Icon(FLucideIcons.plus, size: 18),
+                child: const Text('Adicionar'),
               ),
             ],
           ),
@@ -342,7 +318,7 @@ class _MontarTreinoPageState extends State<MontarTreinoPage> {
               child: const Column(
                 children: [
                   Icon(
-                    Icons.fitness_center_rounded,
+                    FLucideIcons.dumbbell,
                     size: 36,
                     color: _moveriaTextoSuave,
                   ),
@@ -490,78 +466,82 @@ class _EditarExercicioPageState extends State<_EditarExercicioPage> {
   @override
   Widget build(BuildContext context) {
     final item = widget.existente;
-    return Scaffold(
-      backgroundColor: _moveriaFundo,
-      appBar: AppBar(
-        backgroundColor: _moveriaFundo,
-        automaticallyImplyLeading: false,
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: Text(item == null ? 'Adicionar Exercício' : 'Editar Exercício'),
-        leading: IconButton(
-          onPressed: widget.onCancel,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-        actions: [
-          TextButton(
-            onPressed: _salvar,
-            child: const Text('Salvar', style: TextStyle(color: _moveriaLima)),
+        prefixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.arrowLeft),
+            semanticsLabel: 'Voltar',
+            onPress: Navigator.of(context).maybePop,
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.check),
+            semanticsTooltip: 'Salvar / finalizar',
+            onPress: _salvar,
           ),
         ],
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          TextField(
-            controller: _nomeCtrl,
-            autofocus: true,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Nome do exercício'),
-          ),
+          FTextField(control: .managed(controller: _nomeCtrl), autofocus: true),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _grupos.contains(_grupo) ? _grupo : _grupos.first,
-            dropdownColor: _moveriaCard,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Grupo muscular'),
-            items: _grupos
-                .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+          FSelect<String>.rich(
+            format: (value) => value.toString(),
+            control: .lifted(
+              value: _grupos.contains(_grupo) ? _grupo : _grupos.first,
+              onChange: (v) {
+                if (v != null) setState(() => _grupo = v);
+              },
+            ),
+            children: _grupos
+                .map((v) => FSelectItem(value: v, title: Text(v)))
                 .toList(),
-            onChanged: (v) {
-              if (v != null) setState(() => _grupo = v);
-            },
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _equipamentos.contains(_equipamento)
-                ? _equipamento
-                : _equipamentos.first,
-            dropdownColor: _moveriaCard,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Equipamento'),
-            items: _equipamentos
-                .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+          FSelect<String>.rich(
+            format: (value) => value.toString(),
+            control: .lifted(
+              value: _equipamentos.contains(_equipamento)
+                  ? _equipamento
+                  : _equipamentos.first,
+              onChange: (v) {
+                if (v != null) setState(() => _equipamento = v);
+              },
+            ),
+            children: _equipamentos
+                .map((v) => FSelectItem(value: v, title: Text(v)))
                 .toList(),
-            onChanged: (v) {
-              if (v != null) setState(() => _equipamento = v);
-            },
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _descansoCtrl,
+          FTextField(
+            control: .managed(controller: _descansoCtrl),
             keyboardType: TextInputType.number,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Descanso (segundos)'),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<TecnicaExercicio>(
-            initialValue: _tecnica,
-            dropdownColor: _moveriaCard,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Técnica'),
-            items: TecnicaExercicio.values
+          FSelect<TecnicaExercicio>.rich(
+            format: (value) => switch (value) {
+              TecnicaExercicio.normal => 'Normal',
+              TecnicaExercicio.biset => 'Bi-set',
+              TecnicaExercicio.dropSet => 'Drop-set',
+              TecnicaExercicio.restPause => 'Rest-pause',
+              TecnicaExercicio.piramide => 'Pirâmide',
+            },
+            control: .lifted(
+              value: _tecnica,
+              onChange: (v) {
+                if (v != null) setState(() => _tecnica = v);
+              },
+            ),
+            children: TecnicaExercicio.values
                 .map(
-                  (v) => DropdownMenuItem(
+                  (v) => FSelectItem(
                     value: v,
-                    child: Text(switch (v) {
+                    title: Text(switch (v) {
                       TecnicaExercicio.normal => 'Normal',
                       TecnicaExercicio.biset => 'Bi-set',
                       TecnicaExercicio.dropSet => 'Drop-set',
@@ -571,27 +551,18 @@ class _EditarExercicioPageState extends State<_EditarExercicioPage> {
                   ),
                 )
                 .toList(),
-            onChanged: (v) {
-              if (v != null) setState(() => _tecnica = v);
-            },
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _observacoesCtrl,
+          FTextField(
+            control: .managed(controller: _observacoesCtrl),
             maxLines: 3,
-            style: const TextStyle(color: Colors.white),
-            decoration: _decoracao('Observações'),
           ),
           const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: _salvar,
-            icon: const Icon(Icons.check_rounded),
-            label: const Text('Adicionar à ficha'),
-            style: FilledButton.styleFrom(
-              backgroundColor: _moveriaLima,
-              foregroundColor: _moveriaFundo,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
+          FButton(
+            variant: .primary,
+            onPress: _salvar,
+            prefix: const Icon(FLucideIcons.check),
+            child: const Text('Adicionar à ficha'),
           ),
         ],
       ),
@@ -669,18 +640,20 @@ class _CardExercicioMontagem extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: onEditar,
-                icon: const Icon(
-                  Icons.edit_outlined,
+              FButton.icon(
+                variant: .outline,
+                onPress: onEditar,
+                child: const Icon(
+                  FLucideIcons.pencil,
                   color: _moveriaTextoSuave,
                   size: 20,
                 ),
               ),
-              IconButton(
-                onPressed: onRemoverExercicio,
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
+              FButton.icon(
+                variant: .outline,
+                onPress: onRemoverExercicio,
+                child: const Icon(
+                  FLucideIcons.circleHelp,
                   color: Colors.redAccent,
                   size: 20,
                 ),
@@ -726,36 +699,35 @@ class _CardExercicioMontagem extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<TipoSerie>(
+                      child: FSelect<TipoSerie>.rich(
+                        format: (value) => switch (value) {
+                          TipoSerie.aquecimento => 'Aquec.',
+                          TipoSerie.trabalho => 'Trabalho',
+                          TipoSerie.falha => 'Falha',
+                          TipoSerie.dropSet => 'Drop-set',
+                        },
+                        control: .lifted(
                           value: exercicio.series[s].tipo,
-                          dropdownColor: _moveriaCard,
-                          isDense: true,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: _moveriaLima,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          items: TipoSerie.values
-                              .map(
-                                (t) => DropdownMenuItem(
-                                  value: t,
-                                  child: Text(switch (t) {
-                                    TipoSerie.aquecimento => 'Aquec.',
-                                    TipoSerie.trabalho => 'Trabalho',
-                                    TipoSerie.falha => 'Falha',
-                                    TipoSerie.dropSet => 'Drop-set',
-                                  }),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) {
+                          onChange: (v) {
                             if (v != null) {
                               exercicio.series[s].tipo = v;
                               onAtualizar();
                             }
                           },
                         ),
+                        children: TipoSerie.values
+                            .map(
+                              (t) => FSelectItem(
+                                value: t,
+                                title: Text(switch (t) {
+                                  TipoSerie.aquecimento => 'Aquec.',
+                                  TipoSerie.trabalho => 'Trabalho',
+                                  TipoSerie.falha => 'Falha',
+                                  TipoSerie.dropSet => 'Drop-set',
+                                }),
+                              ),
+                            )
+                            .toList(),
                       ),
                     ),
                     SizedBox(
@@ -814,15 +786,14 @@ class _CardExercicioMontagem extends StatelessWidget {
                         },
                       ),
                     ),
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 28),
-                      onPressed: () {
+                    FButton.icon(
+                      variant: .outline,
+                      onPress: () {
                         exercicio.series.removeAt(s);
                         onAtualizar();
                       },
-                      icon: const Icon(
-                        Icons.close_rounded,
+                      child: const Icon(
+                        FLucideIcons.x,
                         size: 16,
                         color: _moveriaTextoSuave,
                       ),
@@ -833,8 +804,9 @@ class _CardExercicioMontagem extends StatelessWidget {
             ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () {
+            child: FButton(
+              variant: .ghost,
+              onPress: () {
                 final ultima = exercicio.series.isNotEmpty
                     ? exercicio.series.last
                     : SerieFicha(cargaKg: 20, repeticoes: 10);
@@ -847,9 +819,8 @@ class _CardExercicioMontagem extends StatelessWidget {
                 );
                 onAtualizar();
               },
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Adicionar série'),
-              style: TextButton.styleFrom(foregroundColor: _moveriaLima),
+              prefix: const Icon(FLucideIcons.plus, size: 18),
+              child: const Text('Adicionar série'),
             ),
           ),
         ],
@@ -857,4 +828,3 @@ class _CardExercicioMontagem extends StatelessWidget {
     );
   }
 }
-

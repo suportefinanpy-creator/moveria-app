@@ -1,10 +1,13 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-const Color _corFundo = Color(0xFF0B1016);
-const Color _corCard = Color(0xFF151C25);
-const Color _corBorda = Color(0xFF293440);
-const Color _corTextoSuave = Color(0xFFA5B0BC);
-const Color _corLima = Color(0xFFC5E878);
+import '../../theme/moveria_design.dart';
+
+import 'package:forui/forui.dart';
+
+const Color _corCard = Color(0xFF151E28);
+const Color _corBorda = Color(0xFF2B3946);
+const Color _corTextoSuave = Color(0xFFA0ADB9);
+const Color _corLima = Color(0xFF70D8CB);
 
 class CorridaSegurancaPage extends StatefulWidget {
   const CorridaSegurancaPage({super.key});
@@ -32,13 +35,15 @@ class _CorridaSegurancaPageState extends State<CorridaSegurancaPage> {
   }
 
   void _acionarEmergencia() {
-    showDialog<void>(
+    showFDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _corCard,
+      builder: (ctx, style, animation) => MoveriaDialog(
         title: const Text(
           'Botão de emergência (SOS)',
-          style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: Colors.redAccent,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: Text(
           _contatoCtrl.text.trim().isEmpty
@@ -47,7 +52,11 @@ class _CorridaSegurancaPageState extends State<CorridaSegurancaPage> {
           style: const TextStyle(color: Colors.white),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fechar')),
+          FButton(
+            variant: .ghost,
+            onPress: () => Navigator.pop(ctx),
+            child: const Text('Fechar'),
+          ),
         ],
       ),
     );
@@ -55,16 +64,9 @@ class _CorridaSegurancaPageState extends State<CorridaSegurancaPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _corFundo,
-      appBar: AppBar(
-        backgroundColor: _corFundo,
-        title: const Text(
-          'Segurança e Controle',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-        ),
-      ),
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // 1. Contato de emergência
@@ -80,39 +82,32 @@ class _CorridaSegurancaPageState extends State<CorridaSegurancaPage> {
               children: [
                 const Text(
                   '1. CONTATO DE EMERGÊNCIA',
-                  style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: _corTextoSuave),
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1,
+                    fontWeight: FontWeight.w700,
+                    color: _corTextoSuave,
+                  ),
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: _contatoCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Nome do contato',
-                    labelStyle: TextStyle(color: _corTextoSuave, fontSize: 12),
-                  ),
+                FTextField(
+                  control: .managed(controller: _contatoCtrl),
+                  label: const Text('Nome do contato'),
                 ),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _telefoneCtrl,
+                FTextField(
+                  control: .managed(controller: _telefoneCtrl),
                   keyboardType: TextInputType.phone,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Telefone / WhatsApp',
-                    labelStyle: TextStyle(color: _corTextoSuave, fontSize: 12),
-                  ),
+                  label: const Text('Telefone / WhatsApp'),
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _acionarEmergencia,
-                    icon: const Icon(Icons.sos_rounded),
-                    label: const Text('4. Testar botão de emergência'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      foregroundColor: Colors.white,
-                      textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                  child: FButton(
+                    variant: .destructive,
+                    onPress: _acionarEmergencia,
+                    prefix: const Icon(FLucideIcons.siren),
+                    child: const Text('4. Testar botão de emergência'),
                   ),
                 ),
               ],
@@ -120,56 +115,65 @@ class _CorridaSegurancaPageState extends State<CorridaSegurancaPage> {
           ),
           const SizedBox(height: 14),
 
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text('2. Compartilhar localização durante atividade', style: TextStyle(color: Colors.white, fontSize: 13)),
+          FSwitch(
+            label: const Text(
+              '2. Compartilhar localização durante atividade',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             value: _compartilharLocalizacao,
-            onChanged: (v) => setState(() => _compartilharLocalizacao = v),
+            onChange: (v) => setState(() => _compartilharLocalizacao = v),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text('3. Compartilhamento em tempo real (Live Track)', style: TextStyle(color: Colors.white, fontSize: 13)),
+          FSwitch(
+            label: const Text(
+              '3. Compartilhamento em tempo real (Live Track)',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             value: _compartilharAoVivo,
-            onChanged: (v) => setState(() => _compartilharAoVivo = v),
+            onChange: (v) => setState(() => _compartilharAoVivo = v),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text('5. Registrar interrupções de corrida', style: TextStyle(color: Colors.white, fontSize: 13)),
+          FSwitch(
+            label: const Text(
+              '5. Registrar interrupções de corrida',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             value: _registrarInterrupcao,
-            onChanged: (v) => setState(() => _registrarInterrupcao = v),
+            onChange: (v) => setState(() => _registrarInterrupcao = v),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('6. Visibilidade das rotas', style: TextStyle(color: Colors.white, fontSize: 13)),
-            trailing: DropdownButton<String>(
-              value: _visibilidadeRota,
-              dropdownColor: _corCard,
-              underline: const SizedBox(),
-              style: const TextStyle(color: _corLima, fontWeight: FontWeight.w700),
-              items: ['Somente eu', 'Amigos', 'Público']
-                  .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) setState(() => _visibilidadeRota = v);
-              },
+          MoveriaActionTile(
+            title: const Text(
+              '6. Visibilidade das rotas',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
+            trailing: FSelect<String>.rich(
+              format: (value) => value.toString(),
+              control: .lifted(
+                value: _visibilidadeRota,
+                onChange: (v) {
+                  if (v != null) setState(() => _visibilidadeRota = v);
+                },
+              ),
+              children: [
+                'Somente eu',
+                'Amigos',
+                'Público',
+              ].map((v) => FSelectItem(value: v, title: Text(v))).toList(),
             ),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text('Alertas de condições climáticas adversas', style: TextStyle(color: Colors.white, fontSize: 13)),
+          FSwitch(
+            label: const Text(
+              'Alertas de condições climáticas adversas',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             value: _alertasClimaticos,
-            onChanged: (v) => setState(() => _alertasClimaticos = v),
+            onChange: (v) => setState(() => _alertasClimaticos = v),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _corLima,
-            title: const Text('Aviso de bateria baixa durante atividade', style: TextStyle(color: Colors.white, fontSize: 13)),
+          FSwitch(
+            label: const Text(
+              'Aviso de bateria baixa durante atividade',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             value: _avisoBateriaBaixa,
-            onChanged: (v) => setState(() => _avisoBateriaBaixa = v),
+            onChange: (v) => setState(() => _avisoBateriaBaixa = v),
           ),
           const SizedBox(height: 12),
           Container(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import '../../data/moveria_store.dart';
 
@@ -10,10 +11,10 @@ class PerfilPage extends StatefulWidget {
 }
 
 class _PerfilPageState extends State<PerfilPage> {
-  static const _lime = Color(0xFFC5E878);
-  static const _card = Color(0xFF151C25);
-  static const _border = Color(0xFF293440);
-  static const _muted = Color(0xFFA5B0BC);
+  static const _lime = Color(0xFF70D8CB);
+  static const _card = Color(0xFF151E28);
+  static const _border = Color(0xFF2B3946);
+  static const _muted = Color(0xFFA0ADB9);
 
   final _nome = TextEditingController();
   final _peso = TextEditingController();
@@ -56,7 +57,7 @@ class _PerfilPageState extends State<PerfilPage> {
   }
 
   void _mensagem(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+    showFToast(context: context, title: Text(texto));
   }
 
   double? get _imc {
@@ -96,7 +97,7 @@ class _PerfilPageState extends State<PerfilPage> {
     labelText: label,
     suffixText: sufixo,
     filled: true,
-    fillColor: const Color(0xFF0B1016),
+    fillColor: const Color(0xFF0C1219),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: _border),
@@ -143,7 +144,11 @@ class _PerfilPageState extends State<PerfilPage> {
                   CircleAvatar(
                     radius: 29,
                     backgroundColor: _lime.withValues(alpha: 0.16),
-                    child: const Icon(Icons.person, color: _lime, size: 30),
+                    child: const Icon(
+                      FLucideIcons.userRound,
+                      color: _lime,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -155,41 +160,51 @@ class _PerfilPageState extends State<PerfilPage> {
                 ],
               ),
               const SizedBox(height: 22),
-              TextField(
-                controller: _nome,
+              FTextField(
+                control: .managed(
+                  controller: _nome,
+                  onChange: (editingValue) =>
+                      ((_) => setState(() {}))(editingValue.text),
+                ),
                 textCapitalization: TextCapitalization.words,
-                decoration: _decoracao('Nome'),
-                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _peso,
+                    child: FTextField(
+                      control: .managed(
+                        controller: _peso,
+                        onChange: (editingValue) =>
+                            ((_) => setState(() {}))(editingValue.text),
+                      ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: _decoracao('Peso', sufixo: 'kg'),
-                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: TextField(
-                      controller: _altura,
+                    child: FTextField(
+                      control: .managed(
+                        controller: _altura,
+                        onChange: (editingValue) =>
+                            ((_) => setState(() {}))(editingValue.text),
+                      ),
                       keyboardType: TextInputType.number,
-                      decoration: _decoracao('Altura', sufixo: 'cm'),
-                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                initialValue: _atividade,
-                decoration: _decoracao('Atividade principal'),
-                items:
+              FSelect<String>.rich(
+                format: (value) => value.toString(),
+                control: .lifted(
+                  value: _atividade,
+                  onChange: (value) =>
+                      setState(() => _atividade = value ?? _atividade),
+                ),
+                children:
                     const [
                           'Corrida e musculação',
                           'Corrida',
@@ -197,20 +212,20 @@ class _PerfilPageState extends State<PerfilPage> {
                           'Outro esporte',
                         ]
                         .map(
-                          (value) => DropdownMenuItem(
-                            value: value,
-                            child: Text(value),
-                          ),
+                          (value) =>
+                              FSelectItem(value: value, title: Text(value)),
                         )
                         .toList(),
-                onChanged: (value) =>
-                    setState(() => _atividade = value ?? _atividade),
               ),
               const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                initialValue: _objetivo,
-                decoration: _decoracao('Objetivo'),
-                items:
+              FSelect<String>.rich(
+                format: (value) => value.toString(),
+                control: .lifted(
+                  value: _objetivo,
+                  onChange: (value) =>
+                      setState(() => _objetivo = value ?? _objetivo),
+                ),
+                children:
                     const [
                           'Melhorar condicionamento',
                           'Ganhar força',
@@ -218,14 +233,10 @@ class _PerfilPageState extends State<PerfilPage> {
                           'Criar consistência',
                         ]
                         .map(
-                          (value) => DropdownMenuItem(
-                            value: value,
-                            child: Text(value),
-                          ),
+                          (value) =>
+                              FSelectItem(value: value, title: Text(value)),
                         )
                         .toList(),
-                onChanged: (value) =>
-                    setState(() => _objetivo = value ?? _objetivo),
               ),
               if (imc != null) ...[
                 const SizedBox(height: 18),
@@ -237,20 +248,16 @@ class _PerfilPageState extends State<PerfilPage> {
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _salvando ? null : _salvar,
-                  icon: _salvando
+                child: FButton(
+                  variant: .primary,
+                  onPress: _salvando ? null : _salvar,
+                  prefix: _salvando
                       ? const SizedBox.square(
                           dimension: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.save_outlined),
-                  label: Text(_salvando ? 'Salvando...' : 'Salvar perfil'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _lime,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
+                      : const Icon(FLucideIcons.save),
+                  child: Text(_salvando ? 'Salvando...' : 'Salvar perfil'),
                 ),
               ),
             ],

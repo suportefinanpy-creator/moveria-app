@@ -1,13 +1,14 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SobrePage extends StatelessWidget {
   const SobrePage({super.key});
 
-  static const _corFundo = Color(0xFF0B1016);
-  static const _corCard = Color(0xFF151C25);
-  static const _corBorda = Color(0xFF293440);
-  static const _corTextoSuave = Color(0xFFA5B0BC);
-  static const _corLima = Color(0xFFC5E878);
+  static const _corFundo = Color(0xFF0C1219);
+  static const _corCard = Color(0xFF151E28);
+  static const _corBorda = Color(0xFF2B3946);
+  static const _corTextoSuave = Color(0xFFA0ADB9);
+  static const _corLima = Color(0xFF70D8CB);
 
   // Metadados centralizados da versão atual
   static const String _versao = '1.0.0-beta.1';
@@ -23,13 +24,11 @@ class SobrePage extends StatelessWidget {
     required String titulo,
     required String conteudo,
   }) {
-    showModalBottomSheet(
+    showFSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: _corCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      side: .btt,
+      mainAxisMaxRatio: null,
+      useSafeArea: true,
       builder: (context) {
         return DraggableScrollableSheet(
           expand: false,
@@ -65,9 +64,13 @@ class SobrePage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close_rounded, color: _corTextoSuave),
+                      FButton.icon(
+                        variant: .outline,
+                        onPress: () => Navigator.of(context).pop(),
+                        child: const Icon(
+                          FLucideIcons.x,
+                          color: _corTextoSuave,
+                        ),
                       ),
                     ],
                   ),
@@ -97,20 +100,19 @@ class SobrePage extends StatelessWidget {
   }
 
   void _verificarAtualizacoes(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Você já está na versão mais recente disponível ($_versao · Build $_build).',
-        ),
+    showFToast(
+      context: context,
+      title: Text(
+        'Você já está na versão mais recente disponível ($_versao · Build $_build).',
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _corFundo,
-      body: ListView(
+    return FScaffold(
+      childPad: false,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // 1. IDENTIDADE DO SOFTWARE
@@ -131,7 +133,7 @@ class SobrePage extends StatelessWidget {
                     border: Border.all(color: _corLima.withValues(alpha: 0.4)),
                   ),
                   child: const Icon(
-                    Icons.bolt_rounded,
+                    FLucideIcons.zap,
                     color: _corLima,
                     size: 40,
                   ),
@@ -181,7 +183,7 @@ class SobrePage extends StatelessWidget {
 
           _CardSecao(
             titulo: '1. Identidade do Software',
-            icone: Icons.badge_outlined,
+            icone: FLucideIcons.badge,
             children: const [
               _LinhaInfo('Nome do software', 'Moveria'),
               _LinhaInfo('Categoria', 'Saúde, Fitness e Performance Esportiva'),
@@ -194,7 +196,11 @@ class SobrePage extends StatelessWidget {
               SizedBox(height: 8),
               Text(
                 'O Moveria é um aplicativo multiplataforma projetado para atletas amadores e praticantes dedicados que desejam acompanhar musculação, corrida de rua com GPS, indicadores de recuperação e histórico completo sem depender de múltiplos aplicativos pagos.',
-                style: TextStyle(color: _corTextoSuave, fontSize: 12.5, height: 1.45),
+                style: TextStyle(
+                  color: _corTextoSuave,
+                  fontSize: 12.5,
+                  height: 1.45,
+                ),
               ),
             ],
           ),
@@ -203,47 +209,39 @@ class SobrePage extends StatelessWidget {
           // 2. APRESENTAÇÃO DO PROJETO
           _CardSecao(
             titulo: '2. Apresentação do Projeto',
-            icone: Icons.lightbulb_outline_rounded,
+            icone: FLucideIcons.lightbulb,
             children: const [
               _BlocoTexto(
                 titulo: 'O que é e para que serve?',
-                texto:
-                    'É um ecossistema pessoal de treino que une planejamento de força, monitoramento de corridas ao ar livre com mapa gratuito, metas, recordes pessoais e leitura de dados de saúde.',
+                texto: 'É um ecossistema pessoal de treino que une planejamento de força, monitoramento de corridas ao ar livre com mapa gratuito, metas, recordes pessoais e leitura de dados de saúde.',
               ),
               _BlocoTexto(
                 titulo: 'Qual problema resolve?',
-                texto:
-                    'A fragmentação de dados esportivos entre aplicativos caros e limitados. O Moveria centraliza treinos, GPS, altimetria, parciais e histórico unificado em uma interface rápida e direta.',
+                texto: 'A fragmentação de dados esportivos entre aplicativos caros e limitados. O Moveria centraliza treinos, GPS, altimetria, parciais e histórico unificado em uma interface rápida e direta.',
               ),
               _BlocoTexto(
                 titulo: 'Quem pode utilizar?',
-                texto:
-                    'Iniciantes, corredores de rua, praticantes de musculação e atletas híbridos que buscam clareza na evolução física.',
+                texto: 'Iniciantes, corredores de rua, praticantes de musculação e atletas híbridos que buscam clareza na evolução física.',
               ),
               _BlocoTexto(
                 titulo: 'Principais diferenciais',
-                texto:
-                    'Execução ao vivo com GPS em segundo plano, mapas gratuitos via OpenStreetMap, calculadoras esportivas embutidas, suporte ao Google Health Connect e foco em privacidade local.',
+                texto: 'Execução ao vivo com GPS em segundo plano, mapas gratuitos via OpenStreetMap, calculadoras esportivas embutidas, suporte ao Google Health Connect e foco em privacidade local.',
               ),
               _BlocoTexto(
                 titulo: 'Modalidades contempladas',
-                texto:
-                    'Corrida de rua, caminhada esportiva, treinos de tiro/intervalados, musculação, hipertrofia e recuperação física.',
+                texto: 'Corrida de rua, caminhada esportiva, treinos de tiro/intervalados, musculação, hipertrofia e recuperação física.',
               ),
               _BlocoTexto(
                 titulo: 'Missão',
-                texto:
-                    'Democratizar o acompanhamento esportivo de alto nível com simplicidade, transparência e respeito aos dados do usuário.',
+                texto: 'Democratizar o acompanhamento esportivo de alto nível com simplicidade, transparência e respeito aos dados do usuário.',
               ),
               _BlocoTexto(
                 titulo: 'Visão',
-                texto:
-                    'Tornar-se referência nacional em treino híbrido, integrando força, corrida e recuperação em uma única experiência.',
+                texto: 'Tornar-se referência nacional em treino híbrido, integrando força, corrida e recuperação em uma única experiência.',
               ),
               _BlocoTexto(
                 titulo: 'Valores e Filosofia',
-                texto:
-                    'Consistência acima de perfeição, privacidade por padrão, métricas claras sem ruído visual e evolução contínua baseada em dados reais.',
+                texto: 'Consistência acima de perfeição, privacidade por padrão, métricas claras sem ruído visual e evolução contínua baseada em dados reais.',
               ),
             ],
           ),
@@ -252,29 +250,60 @@ class SobrePage extends StatelessWidget {
           // 6. FUNCIONALIDADES E MÓDULOS
           _CardSecao(
             titulo: '6. Funcionalidades e Módulos',
-            icone: Icons.grid_view_rounded,
+            icone: FLucideIcons.layoutGrid,
             children: const [
-              _LinhaModulo('Painel', 'Visão geral do dia, progresso semanal e atalhos rápidos.'),
-              _LinhaModulo('Treinos', 'Gestão de fichas, exercícios, execução com timer e resumo.'),
-              _LinhaModulo('Recuperação', 'Indicadores de prontidão, sono e bem-estar.'),
-              _LinhaModulo('Corrida · Dashboard', 'KPIs, gráficos nativos, GPS ao vivo em segundo plano e mapa OpenStreetMap.'),
-              _LinhaModulo('Corrida · Calculadoras', '25 calculadoras de pace, zonas de FC, VO2, predição de prova e mais.'),
-              _LinhaModulo('Corrida · Recordes', '20 categorias de recordes pessoais com cadastro manual.'),
-              _LinhaModulo('Corrida · Metas', '20 metas acompanháveis com percentual de conclusão.'),
-              _LinhaModulo('Corrida · Integrações', 'Google Health Connect, Apple Health e importação futura de .GPX/.FIT.'),
-              _LinhaModulo('Corrida · Configurações', 'Preferências de GPS, auto-pause, unidades e alertas.'),
-              _LinhaModulo('Corrida · Segurança', 'Botão SOS, contato de emergência e privacidade de rotas.'),
-              _LinhaModulo('Histórico', 'Linha do tempo unificada e filtrável de corridas e musculação.'),
+              _LinhaModulo(
+                'Painel',
+                'Visão geral do dia, progresso semanal e atalhos rápidos.',
+              ),
+              _LinhaModulo(
+                'Treinos',
+                'Gestão de fichas, exercícios, execução com timer e resumo.',
+              ),
+              _LinhaModulo(
+                'Recuperação',
+                'Indicadores de prontidão, sono e bem-estar.',
+              ),
+              _LinhaModulo(
+                'Corrida · Dashboard',
+                'KPIs, gráficos nativos, GPS ao vivo em segundo plano e mapa OpenStreetMap.',
+              ),
+              _LinhaModulo(
+                'Corrida · Calculadoras',
+                '25 calculadoras de pace, zonas de FC, VO2, predição de prova e mais.',
+              ),
+              _LinhaModulo(
+                'Corrida · Recordes',
+                '20 categorias de recordes pessoais com cadastro manual.',
+              ),
+              _LinhaModulo(
+                'Corrida · Metas',
+                '20 metas acompanháveis com percentual de conclusão.',
+              ),
+              _LinhaModulo(
+                'Corrida · Integrações',
+                'Google Health Connect, Apple Health e importação futura de .GPX/.FIT.',
+              ),
+              _LinhaModulo(
+                'Corrida · Configurações',
+                'Preferências de GPS, auto-pause, unidades e alertas.',
+              ),
+              _LinhaModulo(
+                'Corrida · Segurança',
+                'Botão SOS, contato de emergência e privacidade de rotas.',
+              ),
+              _LinhaModulo(
+                'Histórico',
+                'Linha do tempo unificada e filtrável de corridas e musculação.',
+              ),
               SizedBox(height: 8),
               _BlocoTexto(
                 titulo: 'Em desenvolvimento / Planejado',
-                texto:
-                    'Persistência offline completa (SharedPreferences/SQLite), importação e exportação real de arquivos .GPX, sincronização em nuvem opcional e relatórios em PDF.',
+                texto: 'Persistência offline completa (SharedPreferences/SQLite), importação e exportação real de arquivos .GPX, sincronização em nuvem opcional e relatórios em PDF.',
               ),
               _BlocoTexto(
                 titulo: 'Plataformas e dispositivos compatíveis',
-                texto:
-                    'Android 8.0+ (API 26 ou superior) e iOS. Integração nativa gratuita via Google Health Connect e Apple Health.',
+                texto: 'Android 8.0+ (API 26 ou superior) e iOS. Integração nativa gratuita via Google Health Connect e Apple Health.',
               ),
             ],
           ),
@@ -283,7 +312,7 @@ class SobrePage extends StatelessWidget {
           // 7. INFORMAÇÕES DA VERSÃO
           _CardSecao(
             titulo: '7. Informações da Versão',
-            icone: Icons.system_update_rounded,
+            icone: FLucideIcons.download,
             children: [
               const _LinhaInfo('Versão instalada', '$_versao (Build $_build)'),
               const _LinhaInfo('Canal de atualização', 'Beta interno'),
@@ -313,15 +342,11 @@ class SobrePage extends StatelessWidget {
               const SizedBox(height: 6),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _verificarAtualizacoes(context),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Verificar atualizações'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _corLima,
-                    foregroundColor: _corFundo,
-                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
+                child: FButton(
+                  variant: .primary,
+                  onPress: () => _verificarAtualizacoes(context),
+                  prefix: const Icon(FLucideIcons.refreshCw),
+                  child: const Text('Verificar atualizações'),
                 ),
               ),
             ],
@@ -331,33 +356,43 @@ class SobrePage extends StatelessWidget {
           // 9. INFORMAÇÕES LEGAIS
           _CardSecao(
             titulo: '9. Informações Legais',
-            icone: Icons.gavel_rounded,
+            icone: FLucideIcons.gavel,
             children: [
-              const _LinhaInfo('Direitos autorais', '© 2026 Moveria · $_responsavel'),
-              const _LinhaInfo('Propriedade intelectual', 'Todos os direitos reservados'),
-              const _LinhaInfo('Política de Cookies', 'Não aplicável na versão mobile'),
-              const _LinhaInfo('Conformidade LGPD', 'Lei nº 13.709/2018 (Brasil)'),
+              const _LinhaInfo(
+                'Direitos autorais',
+                '© 2026 Moveria · $_responsavel',
+              ),
+              const _LinhaInfo(
+                'Propriedade intelectual',
+                'Todos os direitos reservados',
+              ),
+              const _LinhaInfo(
+                'Política de Cookies',
+                'Não aplicável na versão mobile',
+              ),
+              const _LinhaInfo(
+                'Conformidade LGPD',
+                'Lei nº 13.709/2018 (Brasil)',
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  OutlinedButton(
-                    onPressed: () => _mostrarModalTexto(
+                  FButton(
+                    variant: .outline,
+                    onPress: () => _mostrarModalTexto(
                       context,
                       titulo: 'Termos de Uso',
                       conteudo:
                           'O Moveria é uma ferramenta de apoio ao acompanhamento esportivo e não substitui orientação médica, nutricional ou de educação física.\n\n'
                           'Ao utilizar o aplicativo, o usuário concorda em usar os recursos de forma responsável, especialmente durante atividades ao ar livre e no trânsito.',
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: _corBorda),
-                    ),
                     child: const Text('Termos de Uso'),
                   ),
-                  OutlinedButton(
-                    onPressed: () => _mostrarModalTexto(
+                  FButton(
+                    variant: .outline,
+                    onPress: () => _mostrarModalTexto(
                       context,
                       titulo: 'Política de Privacidade e LGPD',
                       conteudo:
@@ -365,21 +400,14 @@ class SobrePage extends StatelessWidget {
                           'Dados esportivos e de saúde (como distância, frequência cardíaca e calorias vindos do Google Health Connect / Apple Health) são utilizados exclusivamente para exibição ao próprio usuário no aplicativo, nunca sendo vendidos ou compartilhados com terceiros para fins publicitários.\n\n'
                           'Você pode revogar permissões a qualquer momento nas configurações do sistema operacional ou solicitar suporte pelo e-mail: $_emailPrivacidade.',
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: _corBorda),
-                    ),
                     child: const Text('Privacidade / LGPD'),
                   ),
-                  OutlinedButton(
-                    onPressed: () => showLicensePage(
+                  FButton(
+                    variant: .outline,
+                    onPress: () => showLicensePage(
                       context: context,
                       applicationName: 'Moveria',
                       applicationVersion: _versao,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: _corBorda),
                     ),
                     child: const Text('Licenças Open Source'),
                   ),
@@ -392,12 +420,11 @@ class SobrePage extends StatelessWidget {
           // 10. SEGURANÇA E PRIVACIDADE
           _CardSecao(
             titulo: '10. Segurança e Privacidade',
-            icone: Icons.shield_outlined,
+            icone: FLucideIcons.shield,
             children: const [
               _BlocoTexto(
                 titulo: 'Proteção e armazenamento',
-                texto:
-                    'Na versão atual, os dados são processados localmente no dispositivo. Nenhum dado de GPS ou saúde é vendido ou enviado para servidores de anúncios.',
+                texto: 'Na versão atual, os dados são processados localmente no dispositivo. Nenhum dado de GPS ou saúde é vendido ou enviado para servidores de anúncios.',
               ),
               _BlocoTexto(
                 titulo: 'Permissões de acesso',
@@ -408,8 +435,7 @@ class SobrePage extends StatelessWidget {
               ),
               _BlocoTexto(
                 titulo: 'Criptografia e integrações externas',
-                texto:
-                    'As comunicações externas (mapas OpenStreetMap) ocorrem via HTTPS. As integrações com plataformas de saúde seguem os controles nativos de segurança do Android e iOS.',
+                texto: 'As comunicações externas (mapas OpenStreetMap) ocorrem via HTTPS. As integrações com plataformas de saúde seguem os controles nativos de segurança do Android e iOS.',
               ),
               _LinhaInfo('Contato de privacidade', _emailPrivacidade),
             ],
@@ -419,7 +445,7 @@ class SobrePage extends StatelessWidget {
           // 13. RECURSOS EXTRAS (FAQ, GLOSSÁRIO, GUIA, REQUISITOS)
           _CardSecao(
             titulo: '13. Recursos Extras',
-            icone: Icons.help_outline_rounded,
+            icone: FLucideIcons.circleHelp,
             children: [
               _TileExpandivel(
                 titulo: 'Guia de primeiros passos',
@@ -452,8 +478,7 @@ class SobrePage extends StatelessWidget {
               ),
               _TileExpandivel(
                 titulo: 'Avisos importantes e créditos',
-                conteudo:
-                    'Mapas fornecidos por OpenStreetMap contributors. Ícones via Material Design. Antes de iniciar qualquer programa intenso de treinos, consulte um profissional de saúde.',
+                conteudo: 'Mapas fornecidos por OpenStreetMap contributors. Ícones via Material Design. Antes de iniciar qualquer programa intenso de treinos, consulte um profissional de saúde.',
               ),
             ],
           ),
@@ -469,7 +494,7 @@ class SobrePage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const Icon(Icons.bolt_rounded, color: _corLima, size: 28),
+                const Icon(FLucideIcons.zap, color: _corLima, size: 28),
                 const SizedBox(height: 6),
                 const Text(
                   'MOVERIA',
@@ -497,31 +522,42 @@ class SobrePage extends StatelessWidget {
                   spacing: 12,
                   alignment: WrapAlignment.center,
                   children: [
-                    TextButton(
-                      onPressed: () => _mostrarModalTexto(
+                    FButton(
+                      variant: .ghost,
+                      onPress: () => _mostrarModalTexto(
                         context,
                         titulo: 'Termos de Uso',
-                        conteudo:
-                            'O Moveria é uma ferramenta de apoio esportivo e não substitui acompanhamento médico ou profissional.',
+                        conteudo: 'O Moveria é uma ferramenta de apoio esportivo e não substitui acompanhamento médico ou profissional.',
                       ),
-                      child: const Text('Termos de Uso', style: TextStyle(color: _corLima, fontSize: 12)),
+                      child: const Text(
+                        'Termos de Uso',
+                        style: TextStyle(color: _corLima, fontSize: 12),
+                      ),
                     ),
-                    TextButton(
-                      onPressed: () => _mostrarModalTexto(
+                    FButton(
+                      variant: .ghost,
+                      onPress: () => _mostrarModalTexto(
                         context,
                         titulo: 'Política de Privacidade',
                         conteudo:
                             'Tratamento transparente de dados em conformidade com a LGPD (Lei nº 13.709/2018). Contato: $_emailPrivacidade',
                       ),
-                      child: const Text('Privacidade', style: TextStyle(color: _corLima, fontSize: 12)),
+                      child: const Text(
+                        'Privacidade',
+                        style: TextStyle(color: _corLima, fontSize: 12),
+                      ),
                     ),
-                    TextButton(
-                      onPressed: () => showLicensePage(
+                    FButton(
+                      variant: .ghost,
+                      onPress: () => showLicensePage(
                         context: context,
                         applicationName: 'Moveria',
                         applicationVersion: _versao,
                       ),
-                      child: const Text('Licenças', style: TextStyle(color: _corLima, fontSize: 12)),
+                      child: const Text(
+                        'Licenças',
+                        style: TextStyle(color: _corLima, fontSize: 12),
+                      ),
                     ),
                   ],
                 ),
@@ -630,7 +666,10 @@ class _LinhaInfo extends StatelessWidget {
             flex: 4,
             child: Text(
               rotulo,
-              style: const TextStyle(color: SobrePage._corTextoSuave, fontSize: 12.5),
+              style: const TextStyle(
+                color: SobrePage._corTextoSuave,
+                fontSize: 12.5,
+              ),
             ),
           ),
           Expanded(
@@ -673,7 +712,10 @@ class _LinhaModulo extends StatelessWidget {
           ),
           Text(
             descricao,
-            style: const TextStyle(color: SobrePage._corTextoSuave, fontSize: 12),
+            style: const TextStyle(
+              color: SobrePage._corTextoSuave,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
