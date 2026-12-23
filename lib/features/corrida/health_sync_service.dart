@@ -9,12 +9,14 @@ class ResumoSaudeSync {
     required this.distanciaTotalKm,
     required this.caloriasTotais,
     required this.fcMediaBpm,
+    required this.passosTotais,
   });
 
   final int corridasEncontradas;
   final double distanciaTotalKm;
   final double caloriasTotais;
   final int fcMediaBpm;
+  final int passosTotais;
 }
 
 class HealthSyncService {
@@ -25,17 +27,20 @@ class HealthSyncService {
     HealthDataType.DISTANCE_DELTA,
     HealthDataType.TOTAL_CALORIES_BURNED,
     HealthDataType.HEART_RATE,
+    HealthDataType.STEPS,
   ];
 
-  // Agora pede leitura e escrita para os mesmos tipos
+  // Corridas, distância, calorias e FC podem ser lidas e escritas.
+  // Passos são lidos do contador do aparelho; o Moveria não inventa nem grava passos.
   static const List<HealthDataAccess> _permissoesLeituraEEscrita = [
     HealthDataAccess.READ_WRITE,
     HealthDataAccess.READ_WRITE,
     HealthDataAccess.READ_WRITE,
     HealthDataAccess.READ_WRITE,
+    HealthDataAccess.READ,
   ];
 
-  Future<bool> _garantirPermissoes() async {
+  Future<bool> _garantirPermissoes({bool somentePassos = false}) async {
     await _health.configure();
 
     final disponivel = await _health.isHealthConnectAvailable();
@@ -46,15 +51,19 @@ class HealthSyncService {
 
     await Permission.activityRecognition.request();
 
+    final tipos = somentePassos ? const [HealthDataType.STEPS] : _tipos;
+    final permissoes = somentePassos
+        ? const [HealthDataAccess.READ]
+        : _permissoesLeituraEEscrita;
     bool? temPermissao = await _health.hasPermissions(
-      _tipos,
-      permissions: _permissoesLeituraEEscrita,
+      tipos,
+      permissions: permissoes,
     );
 
     if (temPermissao != true) {
       temPermissao = await _health.requestAuthorization(
-        _tipos,
-        permissions: _permissoesLeituraEEscrita,
+        tipos,
+        permissions: permissoes,
       );
     }
 
@@ -124,7 +133,15 @@ class HealthSyncService {
       distanciaTotalKm: distanciaMetros / 1000.0,
       caloriasTotais: calorias,
       fcMediaBpm: qtdFc > 0 ? (somaFc / qtdFc).round() : 0,
+      passosTotais: await _health.getTotalStepsInInterval(inicio, agora),
     );
+  }
+
+  /// Lê os passos que o Android agregou durante a janela da corrida.
+  /// Retorna null quando o Health Connect não está disponível ou autorizado.
+  Future<int?> lerPassosNoPeriodo(DateTime inicio, DateTime fim) async {
+    if (!await _garantirPermissoes(somentePassos: true)) return null;
+    return _health.getTotalStepsInInterval(inicio, fim);
   }
 
   /// Grava uma corrida do Moveria no Google Health Connect.

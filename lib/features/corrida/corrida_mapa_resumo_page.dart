@@ -257,7 +257,7 @@ class _CorridaMapaResumoPageState extends State<CorridaMapaResumoPage> {
                       '+${s.elevacaoAcumuladaM.round()} m',
                     ),
                     _ItemResumo('Calorias', '${s.caloriasEstimadas} kcal'),
-                    _ItemResumo('Pontos mapa', '${s.pontosInteresse.length}'),
+                    _ItemResumo('Passos', s.passos?.toString() ?? '--'),
                   ],
                 ),
               ],

@@ -488,6 +488,15 @@ class _CorridaIntegracoesPageState extends State<CorridaIntegracoesPage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Passos no período: ${_ultimoResumo!.passosTotais}',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),

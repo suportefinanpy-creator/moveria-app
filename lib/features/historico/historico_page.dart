@@ -20,6 +20,7 @@ class ItemHistorico {
     this.calorias,
     this.distanciaKm,
     this.paceMedio,
+    this.passos,
     this.seriesTotais,
     this.volumeKg,
     this.observacao,
@@ -35,6 +36,7 @@ class ItemHistorico {
   // Campos de corrida
   final double? distanciaKm;
   final String? paceMedio;
+  final int? passos;
 
   // Campos de musculação
   final int? seriesTotais;
@@ -95,6 +97,7 @@ class _HistoricoPageState extends State<HistoricoPage> {
             calorias: corrida.caloriasEstimadas,
             distanciaKm: corrida.distanciaTotalKm,
             paceMedio: _formatarRitmo(corrida.ritmoMedioSegPorKm),
+            passos: corrida.passos,
           ),
         for (final treino in treinos)
           ItemHistorico(
@@ -228,6 +231,13 @@ class _HistoricoPageState extends State<HistoricoPage> {
                   ),
                 ],
               ),
+              if (ehCorrida && item.passos != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _MiniMetrica('PASSOS', '${item.passos}'),
+                ),
+              ],
               const SizedBox(height: 6),
               Text(
                 _formatarData(item.dataHora),

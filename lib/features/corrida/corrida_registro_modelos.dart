@@ -157,6 +157,7 @@ class SessaoCorrida {
     required this.ocultarInicioEFim,
     this.fcMediaBpm,
     this.cadenciaMediaSpm,
+    this.passos,
     this.distanciaPlanejadaKm,
     this.pausaAutomaticaDetectada = false,
   });
@@ -176,8 +177,30 @@ class SessaoCorrida {
   final bool ocultarInicioEFim;
   final int? fcMediaBpm;
   final int? cadenciaMediaSpm;
+  final int? passos;
   final double? distanciaPlanejadaKm;
   final bool pausaAutomaticaDetectada;
+
+  SessaoCorrida copyWith({int? passos, int? cadenciaMediaSpm}) => SessaoCorrida(
+    id: id,
+    tipo: tipo,
+    dataHora: dataHora,
+    tempoTotal: tempoTotal,
+    distanciaTotalKm: distanciaTotalKm,
+    elevacaoAcumuladaM: elevacaoAcumuladaM,
+    caloriasEstimadas: caloriasEstimadas,
+    pontos: pontos,
+    parciaisKm: parciaisKm,
+    parciaisMilha: parciaisMilha,
+    voltasManuais: voltasManuais,
+    pontosInteresse: pontosInteresse,
+    ocultarInicioEFim: ocultarInicioEFim,
+    fcMediaBpm: fcMediaBpm,
+    cadenciaMediaSpm: cadenciaMediaSpm ?? this.cadenciaMediaSpm,
+    passos: passos ?? this.passos,
+    distanciaPlanejadaKm: distanciaPlanejadaKm,
+    pausaAutomaticaDetectada: pausaAutomaticaDetectada,
+  );
 
   int get ritmoMedioSegPorKm {
     if (distanciaTotalKm <= 0) return 0;

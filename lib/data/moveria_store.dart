@@ -96,6 +96,7 @@ class MoveriaStore {
         'ocultarInicioEFim': corrida.ocultarInicioEFim,
         'fcMediaBpm': corrida.fcMediaBpm,
         'cadenciaMediaSpm': corrida.cadenciaMediaSpm,
+        'passos': corrida.passos,
         'distanciaPlanejadaKm': corrida.distanciaPlanejadaKm,
         'pausaAutomaticaDetectada': corrida.pausaAutomaticaDetectada,
         'pontos': corrida.pontos
@@ -278,6 +279,7 @@ class MoveriaStore {
       ocultarInicioEFim: m['ocultarInicioEFim'] as bool,
       fcMediaBpm: m['fcMediaBpm'] as int?,
       cadenciaMediaSpm: m['cadenciaMediaSpm'] as int?,
+      passos: m['passos'] as int?,
       distanciaPlanejadaKm: (m['distanciaPlanejadaKm'] as num?)?.toDouble(),
       pausaAutomaticaDetectada: m['pausaAutomaticaDetectada'] as bool,
       pontos: (m['pontos'] as List<dynamic>).map((v) {

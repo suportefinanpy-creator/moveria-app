@@ -8,6 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moveria/features/corrida/health_sync_service.dart';
@@ -47,7 +48,9 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
   final MapController _mapController = MapController();
   Timer? _timer;
   StreamSubscription<Position>? _gpsSub;
+  StreamSubscription<dynamic>? _passosSub;
   DateTime? _ultimoTick;
+  late DateTime _inicioCorrida;
   bool _mapaPronto = false;
 
   CorridaConfig get _cfg => CorridaConfigController.instance.config;
@@ -90,6 +93,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
   bool _gpsAtivo = false;
   bool _precisaoLocalizacaoReduzida = false;
   bool _gpsFalhou = false;
+  bool _passosSensorDisponivel = false;
+  int _passosDuranteCorrida = 0;
 
   double _distanciaTotalKm = 0.0;
   double _elevacaoAcumuladaM = 0.0;
@@ -111,6 +116,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tipoSelecionado = widget.tipoInicial;
+    _inicioCorrida = DateTime.now();
     _ritmoAlvoSegPorKm = widget.ritmoAlvoSegPorKm ?? 330; // padrão 5:30 /km
     _distanciaProvaKm = widget.distanciaPlanejadaKm ?? 5.0;
     _autoPauseAtivo = _tipoSelecionado.pausaAutomaticaPadrao;
@@ -118,6 +124,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     _proximoKm = _cfg.distanciaParcial;
     _restanteBlocoSeg = _duracaoTiroSeg.toDouble();
 
+    unawaited(_iniciarContadorPassos());
     if (_tipoSelecionado.usaGps) {
       _iniciarGps();
     } else {
@@ -133,6 +140,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _gpsSub?.cancel();
+    _passosSub?.cancel();
     _stopwatch.stop();
     super.dispose();
   }
@@ -161,6 +169,34 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
     } catch (_) {
       // O stream principal informa falhas de permissão no próprio status do GPS.
     }
+  }
+
+  Future<void> _iniciarContadorPassos() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final permissao = await Permission.activityRecognition.request();
+    if (!permissao.isGranted || !mounted) return;
+
+    _passosSub = const EventChannel('com.br.moveria.app/step_events')
+        .receiveBroadcastStream()
+        .listen(
+          (evento) {
+            if (evento is! Map) return;
+            final sensorDisponivel = evento['available'];
+            final novosPassos = evento['steps'];
+            if (!mounted) return;
+            setState(() {
+              if (sensorDisponivel is bool) {
+                _passosSensorDisponivel = sensorDisponivel;
+              }
+              if (novosPassos is num && _stopwatch.isRunning) {
+                _passosDuranteCorrida += novosPassos.toInt();
+              }
+            });
+          },
+          onError: (_) {
+            if (mounted) setState(() => _passosSensorDisponivel = false);
+          },
+        );
   }
 
   void _alternarEstiloMapa() {
@@ -293,7 +329,14 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
           _mapController.move(coord, 16.5);
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _gpsAtivo = false;
+          _statusGps = 'Sem posição inicial; aguardando sinal GPS...';
+        });
+      }
+    }
 
     final LocationAccuracy precisao = _cfg.gpsAltaPrecisao
         ? LocationAccuracy.bestForNavigation
@@ -325,7 +368,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
             if (!_tipoSelecionado.usaGps) return;
 
             final novoPonto = LatLng(pos.latitude, pos.longitude);
-            final agora = DateTime.now();
+            final timestamp = pos.timestamp;
 
             if (mounted) {
               setState(() {
@@ -354,10 +397,27 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
               );
 
               final seg =
-                  agora.difference(ultimo.timestamp).inMilliseconds / 1000.0;
+                  timestamp.difference(ultimo.timestamp).inMilliseconds /
+                  1000.0;
               if (velCalcMs <= 0 && seg > 0) {
                 velCalcMs = metros / seg;
               }
+
+              if (seg <= 0) return;
+              if (seg > 30) {
+                if (_stopwatch.isRunning) {
+                  _pontos.add(
+                    PontoRota(
+                      coordenada: novoPonto,
+                      altitudeM: pos.altitude,
+                      velocidadeMs: 0,
+                      timestamp: timestamp,
+                    ),
+                  );
+                }
+                return;
+              }
+              if (metros > (seg * 10).clamp(12.0, 80.0)) return;
             }
 
             if (_stopwatch.isRunning || _pausadoAutomaticamente) {
@@ -379,10 +439,10 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                     coordenada: novoPonto,
                     altitudeM: pos.altitude,
                     velocidadeMs: velCalcMs,
-                    timestamp: agora,
+                    timestamp: timestamp,
                   ),
                 );
-              } else if (metros >= 2 && metros <= 150) {
+              } else if (metros >= 1) {
                 final ultimo = _pontos.last;
                 _distanciaTotalKm += metros / 1000.0;
 
@@ -404,11 +464,13 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                     coordenada: novoPonto,
                     altitudeM: pos.altitude,
                     velocidadeMs: velCalcMs,
-                    timestamp: agora,
+                    timestamp: timestamp,
                   ),
                 );
                 if (mounted) {
                   _verificarParciaisEAlertas();
+                  _statusGps =
+                      'Rota gravada · ${_distanciaTotalKm.toStringAsFixed(2)} km';
                 }
               }
             }
@@ -441,16 +503,21 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
   }
 
   bool _posicaoServeParaRota(Position pos) =>
-      !_precisaoLocalizacaoReduzida && pos.accuracy <= 60;
+      !_precisaoLocalizacaoReduzida &&
+      pos.accuracy.isFinite &&
+      pos.accuracy >= 0 &&
+      pos.accuracy <= 35;
 
   String _statusDaPosicao(Position pos) {
     if (_precisaoLocalizacaoReduzida) {
       return 'Ative a localização precisa; toque aqui.';
     }
-    if (pos.accuracy > 60) {
+    if (pos.accuracy > 35) {
       return 'Sinal fraco (±${pos.accuracy.round()} m)';
     }
-    return 'GPS ativo (±${pos.accuracy.round()} m)';
+    return _pontos.length >= 2
+        ? 'GPS ativo · ${_distanciaTotalKm.toStringAsFixed(2)} km gravados'
+        : 'GPS ativo · aguardando deslocamento';
   }
 
   Future<void> _aoTocarStatusGps() async {
@@ -621,6 +688,12 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
 
   double get _velocidadeAtualKmh => _velocidadeAtualMs * 3.6;
 
+  int get _cadenciaAtualSpm {
+    final minutosAtivos = _stopwatch.elapsed.inMilliseconds / 60000.0;
+    if (_passosDuranteCorrida == 0 || minutosAtivos <= 0) return 0;
+    return (_passosDuranteCorrida / minutosAtivos).round();
+  }
+
   String _formatarTempo(Duration d) {
     final h = d.inHours;
     final m = (d.inMinutes % 60).toString().padLeft(2, '0');
@@ -740,9 +813,29 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
 
     if (!mounted) return;
     if (salvar == true) {
-      await MoveriaStore.instance.salvarCorrida(sessao);
       final healthService = HealthSyncService();
-      final enviado = await healthService.salvarCorridaNoHealthConnect(sessao);
+      int? passos = _passosDuranteCorrida > 0 ? _passosDuranteCorrida : null;
+      if (passos == null) {
+        try {
+          passos = await healthService.lerPassosNoPeriodo(
+            _inicioCorrida,
+            sessao.dataHora,
+          );
+        } catch (_) {
+          passos = null;
+        }
+      }
+      final minutosAtivos = sessao.tempoTotal.inSeconds / 60;
+      final sessaoComPassos = sessao.copyWith(
+        passos: passos,
+        cadenciaMediaSpm: passos != null && minutosAtivos > 0
+            ? (passos / minutosAtivos).round()
+            : null,
+      );
+      await MoveriaStore.instance.salvarCorrida(sessaoComPassos);
+      final enviado = await healthService.salvarCorridaNoHealthConnect(
+        sessaoComPassos,
+      );
       if (mounted && !enviado) {
         showFToast(
           context: context,
@@ -754,7 +847,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => CorridaMapaResumoPage(sessao: sessao),
+          builder: (_) => CorridaMapaResumoPage(sessao: sessaoComPassos),
         ),
       );
     } else {
@@ -1337,6 +1430,18 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
                           ),
                           _MiniMetrica('CALORIAS', '$_caloriasEstimadas kcal'),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'PASSOS  $_passosDuranteCorrida  ·  CADÊNCIA  '
+                        '${_cadenciaAtualSpm == 0 ? '--' : _cadenciaAtualSpm} spm'
+                        '${_passosSensorDisponivel ? '' : '  ·  sensor indisponível'}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: _moveriaTextoSuave,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
