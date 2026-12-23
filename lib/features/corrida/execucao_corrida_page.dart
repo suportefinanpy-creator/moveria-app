@@ -37,7 +37,8 @@ class ExecucaoCorridaPage extends StatefulWidget {
   State<ExecucaoCorridaPage> createState() => _ExecucaoCorridaPageState();
 }
 
-class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
+class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage>
+    with WidgetsBindingObserver {
   final Stopwatch _stopwatch = Stopwatch();
   final MapController _mapController = MapController();
   Timer? _timer;
@@ -83,6 +84,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
   LatLng? _posicaoAtual;
   String _statusGps = 'Obtendo sinal de GPS...';
   bool _gpsAtivo = false;
+  bool _precisaoLocalizacaoReduzida = false;
+  bool _gpsFalhou = false;
 
   double _distanciaTotalKm = 0.0;
   double _elevacaoAcumuladaM = 0.0;
@@ -102,6 +105,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _tipoSelecionado = widget.tipoInicial;
     _ritmoAlvoSegPorKm = widget.ritmoAlvoSegPorKm ?? 330; // padrão 5:30 /km
     _distanciaProvaKm = widget.distanciaPlanejadaKm ?? 5.0;
@@ -122,10 +126,36 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _gpsSub?.cancel();
     _stopwatch.stop();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _tipoSelecionado.usaGps) {
+      unawaited(_revalidarGpsAoRetomar());
+    }
+  }
+
+  Future<void> _revalidarGpsAoRetomar() async {
+    try {
+      final precisa =
+          await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.precise;
+      if (!mounted) return;
+      setState(() {
+        _precisaoLocalizacaoReduzida = !precisa;
+        if (!precisa) {
+          _gpsAtivo = false;
+          _statusGps = 'Ative a localização precisa; toque aqui.';
+        }
+      });
+      if (precisa && _gpsFalhou) await _iniciarGps();
+    } catch (_) {
+      // O stream principal informa falhas de permissão no próprio status do GPS.
+    }
   }
 
   void _alternarEstiloMapa() {
@@ -188,6 +218,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
   void _pararGps() {
     _gpsSub?.cancel();
     _gpsSub = null;
+    _gpsFalhou = false;
     _gpsAtivo = false;
     _statusGps = 'Modo indoor (GPS desligado)';
   }
@@ -225,6 +256,14 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
       return;
     }
 
+    try {
+      _precisaoLocalizacaoReduzida =
+          await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced;
+    } catch (_) {
+      _precisaoLocalizacaoReduzida = false;
+    }
+
     if (mounted) {
       setState(() {
         _gpsAtivo = false;
@@ -244,8 +283,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
         setState(() {
           _posicaoAtual = coord;
           _altitudeAtualM = inicial.altitude;
-          _gpsAtivo = true;
-          _statusGps = 'GPS ativo (±${inicial.accuracy.round()} m)';
+          _gpsAtivo = _posicaoServeParaRota(inicial);
+          _statusGps = _statusDaPosicao(inicial);
         });
         if (_mapaPronto) {
           _mapController.move(coord, 16.5);
@@ -256,10 +295,8 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
     final LocationAccuracy precisao = _cfg.gpsAltaPrecisao
         ? LocationAccuracy.bestForNavigation
         : LocationAccuracy.medium;
-    final int filtroDistancia = _cfg.gpsAltaPrecisao ? 3 : 15;
-    final Duration intervalo = _cfg.gpsAltaPrecisao
-        ? const Duration(seconds: 2)
-        : const Duration(seconds: 5);
+    const int filtroDistancia = 0;
+    const Duration intervalo = Duration(seconds: 1);
 
     final LocationSettings configuracoes =
         defaultTargetPlatform == TargetPlatform.android
@@ -271,6 +308,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
                     const ForegroundNotificationConfig(
                   notificationTitle: 'Moveria — Corrida em andamento',
                   notificationText: 'Rastreando sua rota e ritmo por GPS.',
+                  notificationChannelName: 'Corrida em andamento',
                   enableWakeLock: true,
                   setOngoing: true,
                 ),
@@ -281,6 +319,7 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
               );
 
     _gpsSub?.cancel();
+    _gpsFalhou = false;
     _gpsSub = Geolocator.getPositionStream(locationSettings: configuracoes)
         .listen(
       (pos) {
@@ -293,15 +332,15 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
           setState(() {
             _posicaoAtual = novoPonto;
             _altitudeAtualM = pos.altitude;
-            _gpsAtivo = true;
-            _statusGps = 'GPS ativo (±${pos.accuracy.round()} m)';
+            _gpsAtivo = _posicaoServeParaRota(pos);
+            _statusGps = _statusDaPosicao(pos);
           });
           if (_mapaPronto) {
             _mapController.move(novoPonto, 16.5);
           }
         }
 
-        if (pos.accuracy > 60) return;
+        if (!_posicaoServeParaRota(pos)) return;
 
         double metros = 0;
         double velCalcMs = pos.speed > 0 ? pos.speed : 0;
@@ -379,11 +418,44 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
       onError: (Object erro) {
         if (!mounted) return;
         setState(() {
+          _gpsSub = null;
+          _gpsFalhou = true;
           _gpsAtivo = false;
-          _statusGps = 'Erro no GPS: $erro';
+          _statusGps = 'Falha no GPS. Toque para tentar novamente.';
         });
       },
+      onDone: () {
+        if (!mounted || !_tipoSelecionado.usaGps) return;
+        setState(() {
+          _gpsSub = null;
+          _gpsFalhou = true;
+          _gpsAtivo = false;
+          _statusGps = 'Rastreamento interrompido. Toque para retomar.';
+        });
+      },
+      cancelOnError: true,
     );
+  }
+
+  bool _posicaoServeParaRota(Position pos) =>
+      !_precisaoLocalizacaoReduzida && pos.accuracy <= 60;
+
+  String _statusDaPosicao(Position pos) {
+    if (_precisaoLocalizacaoReduzida) {
+      return 'Ative a localização precisa; toque aqui.';
+    }
+    if (pos.accuracy > 60) {
+      return 'Sinal fraco (±${pos.accuracy.round()} m)';
+    }
+    return 'GPS ativo (±${pos.accuracy.round()} m)';
+  }
+
+  Future<void> _aoTocarStatusGps() async {
+    if (_precisaoLocalizacaoReduzida) {
+      await Geolocator.openAppSettings();
+    } else if (_gpsFalhou) {
+      await _iniciarGps();
+    }
   }
 
   void _aoMapaPronto() {
@@ -1068,30 +1140,59 @@ class _ExecucaoCorridaPageState extends State<ExecucaoCorridaPage> {
                   Positioned(
                     top: 10,
                     left: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.72),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 310),
+                      child: InkWell(
+                        onTap: _precisaoLocalizacaoReduzida || _gpsFalhou
+                            ? _aoTocarStatusGps
+                            : null,
                         borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.gps_fixed_rounded,
-                            size: 14,
-                            color: _gpsAtivo ? _moveriaLima : Colors.amberAccent,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            _pausadoAutomaticamente ? 'Pausa automática' : _statusGps,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.78),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.gps_fixed_rounded,
+                                size: 14,
+                                color: _gpsAtivo
+                                    ? _moveriaLima
+                                    : Colors.amberAccent,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  _pausadoAutomaticamente
+                                      ? 'Pausa automática'
+                                      : _statusGps,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              if (_precisaoLocalizacaoReduzida || _gpsFalhou)
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 5),
+                                  child: Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 12,
+                                    color: _moveriaLima,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
